@@ -1,27 +1,28 @@
 name: Bug report
-description: Report a bug or unexpected behavior
-labels: ['bug', 'triage']
-assignees: []
+description: Tell us when the app or setup does not work as expected
+labels: ['bug']
 
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to fill out this bug report!
+        Use this form for problems with the app or getting it running.
+        Report security problems through [private vulnerability reporting](https://github.com/civictechdc/votecatcher/security/advisories/new).
+        Keep voter records, petition images, passwords, and service keys out of public reports. Use made-up examples and remove private details from screenshots and logs.
 
   - type: textarea
     id: summary
     attributes:
-      label: Summary
-      description: A brief description of the bug
+      label: What went wrong?
+      description: Briefly describe the problem.
     validations:
       required: true
 
   - type: textarea
     id: reproduction-steps
     attributes:
-      label: Reproduction steps
-      description: Steps to reproduce the bug
+      label: How can we repeat the problem?
+      description: List what you did, using made-up example data if needed.
       placeholder: |
         1. Go to...
         2. Click...
@@ -32,63 +33,75 @@ body:
   - type: textarea
     id: expected-behavior
     attributes:
-      label: Expected behavior
-      description: What you expected to happen
+      label: What did you expect to happen?
     validations:
       required: true
 
   - type: textarea
     id: actual-behavior
     attributes:
-      label: Actual behavior
-      description: What actually happened
-    validations:
-      required: true
-
-  - type: dropdown
-    id: environment
-    attributes:
-      label: Environment
-      options:
-        - Docker
-        - Local dev (Python + Bun)
-        - Dev Container
-        - Other
+      label: What happened instead?
     validations:
       required: true
 
   - type: input
-    id: browser
+    id: app-version
     attributes:
-      label: Browser (if applicable)
-      description: Browser and version (e.g., Chrome 123, Firefox 124)
+      label: VoteCatcher version (if known)
+      description: >-
+        Copy the release name from your download. If you cloned the project with Git,
+        run `git rev-parse --short HEAD` in the project folder. Otherwise enter "I don't know".
+      placeholder: Release name, short commit ID, or I don't know
     validations:
       required: false
 
   - type: dropdown
-    id: severity
+    id: environment
     attributes:
-      label: Severity
+      label: How are you running VoteCatcher?
       options:
-        - Low - Minor inconvenience
-        - Medium - Workaround available
-        - High - Major feature broken
-        - Critical - Data loss or security issue
+        - Docker (including the start scripts)
+        - Local development (Python and Bun)
+        - VS Code Dev Container
+        - A website someone else runs
+        - Other
+        - I don't know
     validations:
       required: true
+
+  - type: dropdown
+    id: ocr-mode
+    attributes:
+      label: Text recognition (OCR) mode
+      description: OCR reads text from petition images. Choose the mode you used, if known.
+      options:
+        - Simulation (practice OCR results)
+        - Real OCR service
+        - Not using OCR / setup problem
+        - I don't know
+    validations:
+      required: false
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system (if known)
+      description: For example, Firefox on Windows or Chrome on macOS. Include versions if known.
+    validations:
+      required: false
 
   - type: textarea
     id: screenshots-logs
     attributes:
-      label: Screenshots/logs
-      description: Add any relevant screenshots or logs
+      label: Screenshots or error messages (optional)
+      description: Remove private voter information, petition images, passwords, and service keys before sharing.
     validations:
       required: false
 
   - type: textarea
     id: additional-context
     attributes:
-      label: Additional context
-      description: Any other context about the problem
+      label: What else might help? (optional)
+      description: For example, how often this happens, what it prevents you from doing, or a workaround.
     validations:
       required: false
