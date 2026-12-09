@@ -573,13 +573,13 @@ jobs:
               .addRaw(`uv audit: ${uvStatus} — bun audit: ${bunStatus}\n\n[View run](${runUrl})`)
               .write();
 
-            const existing = await github.rest.issues.listForRepo({
+            const existing = (await github.paginate(github.rest.issues.listForRepo, {
               owner: context.repo.owner,
               repo: context.repo.repo,
               labels: 'dependency-advisories',
               state: 'open',
               per_page: 100
-            });
+            })).filter(issue => !issue.pull_request);
 
             if (anyError) {
               // Tooling errors keep the run red (the failed audit step already
@@ -589,21 +589,23 @@ jobs:
             }
 
             if (allClean) {
-              if (existing.data.length > 0) {
-                await github.rest.issues.createComment({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: existing.data[0].number,
-                  body: `Re-audit clean on ${date} (ignores unchanged).\n[View run](${runUrl})`
-                });
-                await github.rest.issues.update({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: existing.data[0].number,
-                  state: 'closed',
-                  state_reason: 'completed'
-                });
-                core.info('Advisories resolved — closed the open triage issue.');
+              if (existing.length > 0) {
+                for (const issue of existing) {
+                  await github.rest.issues.createComment({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: issue.number,
+                    body: `Re-audit clean on ${date} (ignores unchanged).\n[View run](${runUrl})`
+                  });
+                  await github.rest.issues.update({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: issue.number,
+                    state: 'closed',
+                    state_reason: 'completed'
+                  });
+                }
+                core.info(`Advisories resolved — closed ${existing.length} triage issues.`);
               } else {
                 core.info('No advisories found; nothing to file.');
               }
@@ -627,15 +629,26 @@ jobs:
               `[View run](${runUrl})`
             ].join('\n');
 
-            if (existing.data.length > 0) {
+            if (existing.length > 0) {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                issue_number: existing.data[0].number,
+                issue_number: existing[0].number,
                 body: `Still flagged on ${date}:\n\n${body}`
               });
-              core.info(`Updated existing triage issue #${existing.data[0].number}.`);
+              core.info(`Updated existing triage issue #${existing[0].number}.`);
             } else {
+              try {
+                await github.rest.issues.getLabel({ ...context.repo, name: 'dependency-advisories' });
+              } catch (error) {
+                if (error.status !== 404) throw error;
+                await github.rest.issues.createLabel({
+                  ...context.repo,
+                  name: 'dependency-advisories',
+                  color: 'fef2c0',
+                  description: 'Dependency warnings awaiting review'
+                });
+              }
               await github.rest.issues.create({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
