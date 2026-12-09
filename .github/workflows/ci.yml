@@ -9,9 +9,16 @@ on:
     - cron: '0 3 * * 1'
   workflow_dispatch:
 
+# Only PR runs share a group, so a newer push cancels the older run. Pushes to main and
+# scheduled runs each get their own group: a shared group would drop queued runs.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
@@ -25,12 +32,17 @@ jobs:
         id: filter
         with:
           filters: |
+            shared: &shared
+              - 'justfile'
+              - 'scripts/**'
+              - '.github/workflows/**'
+              - 'docker-compose*.yml'
             backend:
               - 'backend/**'
-              - 'justfile'
+              - *shared
             frontend:
               - 'frontend/**'
-              - 'justfile'
+              - *shared
 
       - name: Install UV
         uses: astral-sh/setup-uv@v4
@@ -58,6 +70,25 @@ jobs:
 
       - name: Validate documentation accuracy
         run: bash scripts/validate-docs.sh
+
+      - name: Lint workflows
+        run: |
+          ACTIONLINT_VERSION=1.7.12
+          curl -sfL --retry 3 --retry-delay 2 --retry-all-errors \
+            -o /tmp/actionlint.tar.gz \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          tar -xzf /tmp/actionlint.tar.gz -C /usr/local/bin actionlint
+          # SC2129 (group repeated >> redirects) is style-only and common in the summary steps.
+          actionlint -ignore SC2129
+
+      - name: Shellcheck changed scripts
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          mapfile -t files < <(git diff --name-only --diff-filter=AMR "origin/${BASE_REF}...HEAD" -- '*.sh')
+          if [ "${#files[@]}" -eq 0 ]; then echo "No changed shell scripts"; exit 0; fi
+          shellcheck "${files[@]}"
 
       - name: Validate deploy configs
         run: |
@@ -119,6 +150,7 @@ jobs:
     needs: [prepare]
     if: needs.prepare.outputs.backend == 'true' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16-alpine
@@ -263,6 +295,7 @@ jobs:
     needs: [prepare]
     if: needs.prepare.outputs.frontend == 'true' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -383,6 +416,7 @@ jobs:
     needs: [prepare]
     if: needs.prepare.outputs.frontend == 'true' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -437,6 +471,7 @@ jobs:
       group: dependency-advisory-triage
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       issues: write
       contents: read
@@ -777,6 +812,7 @@ jobs:
 
   secrets-scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -814,6 +850,7 @@ jobs:
     needs: [prepare]
     if: needs.prepare.outputs.backend == 'true' || needs.prepare.outputs.frontend == 'true' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -853,6 +890,7 @@ jobs:
     needs: [prepare]
     if: needs.prepare.outputs.backend == 'true' || needs.prepare.outputs.frontend == 'true' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -939,6 +977,7 @@ jobs:
     needs: [prepare]
     if: needs.prepare.outputs.backend == 'true' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -1019,6 +1058,7 @@ jobs:
   dast-full:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -1097,6 +1137,7 @@ jobs:
       github.ref == 'refs/heads/main' ||
       github.event_name == 'schedule')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -1271,3 +1312,68 @@ jobs:
           echo "- ✅ Frontend Trivy scan" >> "$GITHUB_STEP_SUMMARY"
           echo "- ✅ Backend production Trivy scan" >> "$GITHUB_STEP_SUMMARY"
           echo "- ✅ Frontend production Trivy scan" >> "$GITHUB_STEP_SUMMARY"
+
+  e2e-smoke:
+    needs: [prepare]
+    if: needs.prepare.outputs.backend == 'true' || needs.prepare.outputs.frontend == 'true' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install UV
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+          cache-dependency-glob: "backend/uv.lock"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: frontend/package.json
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: |
+          cd backend && uv sync --dev
+          cd ../frontend && bun install --frozen-lockfile
+          bunx playwright install --with-deps chromium
+
+      - name: Create local config from examples
+        run: |
+          cp backend/.env.example backend/.env.local
+          cp frontend/.env.example frontend/.env
+
+      # Built app + simulated OCR: no paid services, no dev-server cold compiles (#195).
+      - name: Browser smoke test
+        run: cd frontend && bun run test:e2e:prod
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+
+  ci-result:
+    name: CI result
+    if: always()
+    needs: [prepare, backend-quality, frontend-quality, frontend-fallow, openapi-freshness, secrets-scan, sast, sca, dast-smoke, e2e-smoke, docker-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The one check to require on main. Skipped is fine (path filters); anything
+      # other than success or skipped (failure, cancelled) fails the run.
+      - name: Check required jobs
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if echo "$NEEDS" | jq -e 'any(.[]; .result != "success" and .result != "skipped")' > /dev/null; then
+            echo "::error::A required CI job failed or was cancelled."
+            exit 1
+          fi

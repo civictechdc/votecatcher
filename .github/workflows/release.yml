@@ -7,7 +7,10 @@ on:
 
 jobs:
   generate-sbom:
+    # Publishing happens in this job, so it must wait for the release checks.
+    needs: release-checks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -41,6 +44,7 @@ jobs:
   summarize-changelog:
     needs: generate-sbom
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
       models: read
@@ -110,10 +114,22 @@ jobs:
           git commit -m "docs: summarize changelog for ${{ github.ref_name }}"
           git push
 
-  edge-functions-check:
+  release-checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check tag matches recorded versions
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          want="${TAG#v}"
+          fail=0
+          grep -qxF "version = \"$want\"" .cz.toml || { echo "::error::.cz.toml version does not match $TAG"; fail=1; }
+          grep -qxF "version = \"$want\"" backend/pyproject.toml || { echo "::error::backend/pyproject.toml version does not match $TAG"; fail=1; }
+          grep -qF "\"version\": \"$want\"," frontend/package.json || { echo "::error::frontend/package.json version does not match $TAG"; fail=1; }
+          exit "$fail"
 
       - name: Setup Deno
         uses: denoland/setup-deno@v2

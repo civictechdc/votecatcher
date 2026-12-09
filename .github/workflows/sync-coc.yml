@@ -12,6 +12,7 @@ permissions:
 jobs:
   sync-coc:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,9 +21,9 @@ jobs:
         id: fetch
         run: |
           UPSTREAM_CONTENT=$(gh api repos/civictechdc/code-of-conduct/contents/CodeofConduct.md --jq '.content' | base64 -d)
-          echo "content<<EOF" >> $GITHUB_OUTPUT
-          echo "$UPSTREAM_CONTENT" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          echo "content<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$UPSTREAM_CONTENT" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -33,10 +34,10 @@ jobs:
           UPSTREAM_CONTENT="${{ steps.fetch.outputs.content }}"
 
           if [ "$LOCAL_CONTENT" = "$UPSTREAM_CONTENT" ]; then
-            echo "changed=false" >> $GITHUB_OUTPUT
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No changes detected"
           else
-            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "Changes detected"
             echo "$UPSTREAM_CONTENT" > CODE_OF_CONDUCT.md
           fi

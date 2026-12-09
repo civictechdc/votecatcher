@@ -165,11 +165,11 @@ Keep PRs concise and clear:
 
 ### CI Checks
 
-All PRs must pass these checks:
+`CI result` sums up the jobs below: it passes only when each one passed or was skipped because the change does not touch its area (documentation-only changes skip the app checks). Changes to `scripts/`, `.github/workflows/`, `justfile` or `docker-compose*.yml` run the backend and frontend checks. A newer push to the same PR cancels the older run.
 
 | Check | What it validates |
 |-------|-------------------|
-| `prepare` | Lockfile integrity, doc sync |
+| `prepare` | Lockfile integrity, doc sync, workflow lint (actionlint), changed shell scripts (shellcheck) |
 | `secrets-scan` | No leaked credentials |
 | `backend-quality` | Lint, typecheck, tests, bandit, audit |
 | `frontend-quality` | Lint, typecheck, tests, audit |
@@ -178,6 +178,7 @@ All PRs must pass these checks:
 | `sca` | Dependency vulnerability scanning |
 | `dast-smoke` | Runtime security testing |
 | `docker-build` | Container build + Trivy scan |
+| `e2e-smoke` | Browser smoke test of the built app with simulated OCR (`bun run test:e2e:prod`) |
 
 ### Review
 
