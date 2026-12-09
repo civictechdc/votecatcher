@@ -214,7 +214,7 @@ bun run test src/lib/components/ui/Button.test.ts
 cd frontend
 
 # Type check
-bun run typecheck
+bun run check
 # or
 bun run check
 
@@ -457,7 +457,7 @@ uv run alembic history
 ### Type errors
 
 1. **Backend**: `uv run basedpyright app/`
-2. **Frontend**: `bun run typecheck`
+2. **Frontend**: `bun run check`
 3. **Check for missing type stubs**: `uv add --dev types-<package>`
 
 ### Port conflicts

@@ -168,10 +168,10 @@ Brief description (1-2 sentences)
 - Running locally
 
 ## Documentation
-- [Architecture](docs/architecture/README.md) - System design and decisions
-- [API Reference](docs/api/README.md) - API documentation
-- [Development](docs/development/README.md) - Local development guide
-- [Deployment](docs/deployment/README.md) - Deployment guides
+- [Architecture](./architecture/README.md) - System design and decisions
+- [API Reference](../backend/openapi.yaml) - OpenAPI contract (served at `/docs` when the backend runs)
+- [Development](./development/README.md) - Local development guide
+- [Deployment](./deployment/README.md) - Deployment guides
 
 ## Features
 - Feature list with links to docs

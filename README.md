@@ -8,10 +8,9 @@ Automate ballot signature recognition and validation. Put powerful organizing to
 
 [![CI](https://github.com/civictechdc/votecatcher/actions/workflows/ci.yml/badge.svg)](https://github.com/civictechdc/votecatcher/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/civictechdc/votecatcher/badges/coverage.json)](https://github.com/civictechdc/votecatcher/actions/workflows/ci.yml)
-[![Security](https://github.com/civictechdc/votecatcher/actions/workflows/security.yml/badge.svg)](https://github.com/civictechdc/votecatcher/actions/workflows/security.yml)
 [![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcivictechdc%2Fvotecatcher%2Fmain%2Fbackend%2Fpyproject.toml&query=%24.project.version&label=version&color=green)](https://github.com/civictechdc/votecatcher/releases)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
-[![SvelteKit](https://img.shields.io/badge/SvelteKit-5-FF3E00.svg?logo=svelte&logoColor=white)](https://kit.svelte.dev)
+[![SvelteKit](https://img.shields.io/badge/SvelteKit-3-FF3E00.svg?logo=svelte&logoColor=white)](https://kit.svelte.dev)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED.svg?logo=docker&logoColor=white)](https://www.docker.com/)
 [![Slack](https://img.shields.io/badge/Slack-%23vote__catcher-4A154B.svg?logo=slack&logoColor=white)](https://civictechdc.slack.com/archives/C04U3D9AWER)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -65,7 +64,7 @@ Click a button to deploy VoteCatcher with a managed database. You'll need an OCR
 
 ## Getting Started
 
-The fastest way to run VoteCatcher is with **Docker** — no Python, Node, or build tools needed. All you need is [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+**Recommended first run.** The fastest way to run VoteCatcher is with **Docker** — no Python, Node, or build tools needed. All you need is [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
 
 1. **Download VoteCatcher** — clone with git or download the ZIP from the green "Code" button on GitHub, then open a terminal in the folder
 
@@ -91,6 +90,8 @@ That's it. The script checks Docker, creates config files, and starts the app. O
 
 To stop: press `Ctrl+C`, or run `docker compose down`
 
+**No OCR API key?** Set `FEATURE_ENABLE_SIMULATION=1` in `backend/.env.local` (the script creates it) and restart to use mock OCR. Then follow the [Demo Walkthrough](docs/demo-walkthrough.md) for a tour of the main workflow.
+
 > **Need to configure OCR providers or database?** See [Configuration Modes](docs/configuration-modes.md).
 
 ---
@@ -102,7 +103,7 @@ To stop: press `Ctrl+C`, or run `docker compose down`
 - [Python 3.12+](https://www.python.org/downloads/)
 - [uv](https://docs.astral.sh/uv/) package manager
 - [Node.js 24](https://nodejs.org/) (required for the production runtime)
-- [Bun 1.3.14](https://bun.sh/) runtime and package manager
+- [Bun 1.4.3](https://bun.sh/) runtime and package manager
 - [Docker](https://www.docker.com/) (for containerized setup)
 - [just](https://github.com/casey/just) task runner (recommended)
 - API key for an LLM provider (optional — simulation mode works without one)
@@ -165,7 +166,7 @@ just dev
 
 ```bash
 # Terminal 1 — Backend
-cd backend && uv run python -m app --env local
+cd backend && uv run python main.py --env local
 
 # Terminal 2 — Frontend
 cd frontend && bun run dev

@@ -79,9 +79,9 @@ uv run pytest tests/ -v     # Tests
 **Frontend (SvelteKit — `frontend/`):**
 ```bash
 cd frontend
-bun run typecheck           # Type check
+bun run check              # Type check
 bun run lint               # Lint
-bun run lint:fix           # Format
+bun run fmt                # Format
 bun run test               # Tests
 ```
 
@@ -116,7 +116,7 @@ git push origin feature/your-feature-name
 
 - **Type annotations:** Required
 - **Comments:** Sparingly, explain "why" not "what"
-- **Formatting:** ESLint + Prettier
+- **Formatting:** oxlint + oxfmt
 - **Components:** Svelte 5 runes ($props, $state, $derived)
 
 ## Project Structure
@@ -155,8 +155,6 @@ votecatcher/
 ├── supabase/             # Supabase configuration
 │   ├── functions/        # Edge Functions (Deno)
 │   └── migrations/       # Database migrations
-│
-├── sqlite/               # SQLite database files (development)
 │
 └── docs/                 # Documentation
 ```
