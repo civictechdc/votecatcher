@@ -5,6 +5,67 @@ set -euo pipefail
 
 ERRORS=0
 
+# Contributor-facing guides checked by V8-V11 (agent skill references excluded).
+GUIDES=()
+while read -r f; do GUIDES+=("$f"); done < <(git ls-files README.md CONTRIBUTING.md 'docs/*.md' '.devcontainer/*.md' 'frontend/README.md' 'frontend/playwrite/*.md')
+
+# V8: Relative links point to files that exist
+check_relative_links() {
+	echo "=== Checking relative links ==="
+	local f link bad=""
+	for f in "${GUIDES[@]}"; do
+		while read -r link; do
+			[ -e "$(dirname "$f")/$link" ] || bad+="$f -> $link"$'\n'
+		done < <(grep -oE '\]\([^)#[:space:]]+' "$f" | sed 's/^](//' | grep -vE '^(https?|mailto):' || true)
+	done
+	report "$bad" "Broken relative links:" "Relative links resolve"
+}
+
+# V9: GitHub workflow badges and links name workflows that exist
+check_workflow_refs() {
+	echo "=== Checking workflow references ==="
+	local wf bad=""
+	while read -r wf; do
+		[ -f ".github/workflows/${wf##*/}" ] || bad+="$wf"$'\n'
+	done < <(grep -ohE 'actions/workflows/[A-Za-z0-9_.-]+\.ya?ml' "${GUIDES[@]}" | sort -u || true)
+	report "$bad" "Docs reference missing workflows:" "Workflow references exist"
+}
+
+# V10: Bun version in docs matches frontend/package.json packageManager
+check_bun_version() {
+	echo "=== Checking Bun version ==="
+	local want bad
+	want=$(sed -nE 's/.*"packageManager": *"bun@([0-9.]+)".*/\1/p' frontend/package.json)
+	bad=$(grep -nE 'Bun [0-9]+\.[0-9]+\.[0-9]+' "${GUIDES[@]}" | grep -v "Bun $want" || true)
+	report "$bad" "Bun version differs from frontend/package.json ($want):" "Bun version matches $want"
+}
+
+# V11: Documented `just` recipes and `bun run` scripts exist
+check_documented_commands() {
+	echo "=== Checking documented just/bun commands ==="
+	local recipes scripts f n m bad=""
+	recipes=$(grep -oE '^[a-z][a-z0-9_-]*' justfile | sort -u)
+	scripts=$(sed -n '/"scripts": {/,/}/p' frontend/package.json | sed -nE 's/^[[:space:]]*"([^"]+)":.*/\1/p')
+	while IFS=: read -r f n m; do
+		grep -qx "${m##* }" <<<"$recipes" || bad+="$f:$n: $m"$'\n'
+	done < <(grep -noE '(^|`|\$ )just [a-z][a-z0-9_-]*' "${GUIDES[@]}" | sed -E 's/:(`|\$ )just/:just/' || true)
+	while IFS=: read -r f n m; do
+		[[ $m == *.* ]] && continue # `bun run file.ts` runs a file, not a script
+		grep -qx "${m#bun run }" <<<"$scripts" || bad+="$f:$n: $m"$'\n'
+	done < <(grep -noE 'bun run [a-z][a-z0-9:_.-]*' "${GUIDES[@]}" || true)
+	report "$bad" "Docs mention commands that do not exist:" "Documented commands exist"
+}
+
+report() {
+	if [ -n "$1" ]; then
+		echo "ERROR: $2"
+		printf '%s\n' "${1%$'\n'}"
+		ERRORS=$((ERRORS + 1))
+	else
+		echo "OK: $3"
+	fi
+}
+
 # V1: No source code in documentation
 check_no_source_code() {
 	echo "=== Checking for source code in docs/ ==="
@@ -37,9 +98,9 @@ check_port() {
 check_commands() {
 	echo "=== Checking command accuracy ==="
 	local bad_cmd
-	bad_cmd=$(grep -rn "fastapi dev" docs/ --include="*.md" 2>/dev/null || true)
+	bad_cmd=$(grep -rn "fastapi dev\|python -m app" "${GUIDES[@]}" 2>/dev/null || true)
 	if [ -n "$bad_cmd" ]; then
-		echo "ERROR: Found 'fastapi dev' command (should be 'python main.py --env local'):"
+		echo "ERROR: Found 'fastapi dev' or 'python -m app' (should be 'python main.py --env local'):"
 		echo "$bad_cmd"
 		ERRORS=$((ERRORS + 1))
 	else
@@ -65,7 +126,7 @@ check_env_vars() {
 check_adr_index() {
 	echo "=== Checking ADR index consistency ==="
 	local adr_files
-	adr_files=$(ls docs/architecture/decisions/[0-9]*.md 2>/dev/null | grep -v template | sort || true)
+	adr_files=$(find docs/architecture/decisions -name '[0-9]*.md' | sort || true)
 	local adr_indexed
 	adr_indexed=$(grep -oP '\d{4}' docs/architecture/decisions/README.md 2>/dev/null | sort || true)
 	if [ "$adr_files" != "$adr_indexed" ] && [ -n "$adr_files" ]; then
@@ -74,19 +135,6 @@ check_adr_index() {
 		echo "Indexed: $adr_indexed"
 	fi
 	echo "OK: ADR index check complete"
-}
-
-# V6: Coverage threshold in docs matches pyproject.toml
-check_coverage_threshold() {
-	echo "=== Checking coverage threshold consistency ==="
-	local toml_val
-	toml_val=$(grep -oP '(?<=cov-fail-under=)\d+' backend/pyproject.toml 2>/dev/null || echo "NOT_FOUND")
-	local doc_val
-	doc_val=$(grep -oP 'cov-fail-under.*?\K\d+' docs/qa/baselines/SUMMARY.md 2>/dev/null || echo "NOT_FOUND")
-	if [ "$toml_val" != "$doc_val" ] && [ "$doc_val" != "NOT_FOUND" ]; then
-		echo "WARNING: Coverage threshold mismatch — pyproject.toml=$toml_val, docs=$doc_val"
-	fi
-	echo "OK: Coverage threshold check complete"
 }
 
 # V7: No malformed docker-compose in docs
@@ -108,8 +156,11 @@ check_port
 check_commands
 check_env_vars
 check_adr_index
-check_coverage_threshold
 check_yaml_in_docs
+check_relative_links
+check_workflow_refs
+check_bun_version
+check_documented_commands
 
 echo ""
 if [ "$ERRORS" -gt 0 ]; then

@@ -11,7 +11,7 @@ SvelteKit 3 application for the VoteCatcher campaign management platform.
 - **ORM**: Drizzle
 - **Testing**: Vitest (unit), Playwright (e2e)
 - **Linting**: oxlint, oxfmt
-- **Package Manager**: Bun 1.3.14
+- **Package Manager**: Bun 1.4.3
 
 ## Quick Start
 
