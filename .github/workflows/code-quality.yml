@@ -39,8 +39,9 @@ jobs:
       - name: Install frontend dependencies
         run: cd frontend && bun install --frozen-lockfile
 
+      # Pinned so a tool release cannot change results unnoticed; fallow comes from frontend/package.json.
       - name: Install code quality tools
-        run: npm install -g jscpd fallow
+        run: npm install -g jscpd@5.4.3
 
       - name: Run fallow analysis (frontend — SvelteKit)
         run: cd frontend && npx fallow --format json --sarif-file fallow-results.sarif > fallow-results.json
@@ -60,8 +61,12 @@ jobs:
         run: just complexity
 
       - name: Run dead code analysis (backend — Python)
-        run: cd backend && uv run vulture app/ vulture_whitelist.py --min-confidence 80 2>&1 | tee ../vulture-report.txt
-        continue-on-error: true
+        # vulture exits 3 when it finds dead code; any other non-zero exit is a tool error.
+        run: |
+          rc=0
+          (cd backend && uv run vulture app/ vulture_whitelist.py --min-confidence 80) > vulture-report.txt || rc=$?
+          cat vulture-report.txt
+          [ "$rc" -eq 0 ] || [ "$rc" -eq 3 ]
 
       - name: Run dead code analysis (frontend — SvelteKit)
         run: cd frontend && npx fallow dead-code --format json > ../fallow-frontend-dead-code.json
@@ -76,41 +81,43 @@ jobs:
             # before % matches CSS values like width:100% earlier in the HTML.
             DUP_PCT=$(grep -A1 'Duplicated Lines' jscpd-report/jscpd-report.html | grep -oP '\d+(?:\.\d+)?(?=%)' | head -1)
             if [ -z "$DUP_PCT" ]; then
-              echo "::warning::Could not parse duplication percentage from jscpd report"
-              DUP_PCT=0
-            fi
-            echo "Duplication: ${DUP_PCT}%"
-            if awk "BEGIN {exit !($DUP_PCT > 20)}"; then
+              echo "::error::Could not parse duplication percentage from jscpd report"
+              FAIL=1
+            elif awk "BEGIN {exit !($DUP_PCT > 20)}"; then
               echo "::error::Duplication above 20% threshold: ${DUP_PCT}%"
               FAIL=1
+            else
+              echo "Duplication: ${DUP_PCT}%"
             fi
           else
             echo "::error::jscpd report not found — duplication analysis may have failed"
             FAIL=1
           fi
           if [ -f vulture-report.txt ]; then
-            DEAD_COUNT=$(grep -c ':' vulture-report.txt 2>/dev/null | tr -d '[:space:]' || echo "0")
+            DEAD_COUNT=$(grep -c ':' vulture-report.txt || true)
             echo "Dead code items (Python): ${DEAD_COUNT}"
-            if [ "$DEAD_COUNT" -gt 50 ] 2>/dev/null; then
+            if [ "$DEAD_COUNT" -gt 50 ]; then
               echo "::error::Dead code items above 50 threshold: ${DEAD_COUNT}"
               FAIL=1
             fi
           else
-            echo "::warning::vulture report not found — Python dead code analysis skipped"
+            echo "::error::vulture report not found — Python dead code was not checked"
+            FAIL=1
           fi
           if [ -f fallow-frontend-dead-code.json ]; then
-            SVELTE_DEAD=$(python3 -c "import json; d=json.load(open('fallow-frontend-dead-code.json')); print(len(d.get('deadCode',{}).get('unusedFiles',[])))" 2>/dev/null)
+            SVELTE_DEAD=$(python3 -c "import json; print(len(json.load(open('fallow-frontend-dead-code.json'))['unused_files']))" || true)
             if [ -z "$SVELTE_DEAD" ]; then
-              echo "::warning::Could not parse fallow-svelte dead code JSON"
-              SVELTE_DEAD=0
-            fi
-            echo "SvelteKit dead files: ${SVELTE_DEAD}"
-            if [ "$SVELTE_DEAD" -gt 20 ] 2>/dev/null; then
+              echo "::error::Could not read unused_files from the fallow dead code JSON"
+              FAIL=1
+            elif [ "$SVELTE_DEAD" -gt 20 ]; then
               echo "::error::SvelteKit dead files above 20 threshold: ${SVELTE_DEAD}"
               FAIL=1
+            else
+              echo "SvelteKit dead files: ${SVELTE_DEAD}"
             fi
           else
-            echo "::warning::fallow-svelte dead code results not found — SvelteKit analysis skipped"
+            echo "::error::fallow dead code results not found — SvelteKit dead code was not checked"
+            FAIL=1
           fi
           if [ "$FAIL" -eq 1 ]; then
             echo "::error::Quality thresholds exceeded — see annotations above"
@@ -157,5 +164,34 @@ jobs:
                 title: 'Nightly code quality check failed',
                 labels: ['nightly-quality'],
                 body: `The nightly code quality analysis failed on ${date}.\n\n[View run](${runUrl})\n\nCheck the quality thresholds in the workflow and address the issues.`
+              });
+            }
+
+      - name: Close failure issues after recovery
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const date = new Date().toISOString().split('T')[0];
+            const open = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: 'nightly-quality',
+              state: 'open'
+            });
+            for (const issue of open.data.filter(i => !i.pull_request)) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `Nightly quality check passed on ${date}, so this is closed. A later failure opens a new issue.\n[View run](${runUrl})`
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: 'closed',
+                state_reason: 'completed'
               });
             }
