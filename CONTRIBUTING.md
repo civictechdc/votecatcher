@@ -155,12 +155,27 @@ Open a PR against `main`. Fill in the PR template.
 
 ## PR Process
 
+### PR Titles
+
+Use `type(scope): short description`. The scope (the area changed) and its parentheses are optional.
+Use `fix` for a bug fix, `docs` for instructions, `chore` for maintenance, or `feat` for a new feature.
+
+Examples:
+
+```text
+docs: clarify setup instructions
+fix(frontend): correct job status labels
+chore: clean up old files
+```
+
 ### PR Descriptions
 
 Keep PRs concise and clear:
 
 - Lead with a short summary of what changed and why.
 - Verification as brief bullets; link the CI runs instead of pasting logs or diagnostics.
+- Follow the template headings: what changed, why, how it was checked, related issue, and anything reviewers should know. Include screenshots only when screens changed.
+- Describe checks that were not run and why. A documentation-only change can describe proofreading and link or command checks; it does not need an "Added tests" claim.
 - One concern per PR — split unrelated changes into separate PRs.
 
 ### CI Checks

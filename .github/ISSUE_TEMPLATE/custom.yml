@@ -1,26 +1,18 @@
 name: Custom issue
 description: Use this template for any other type of issue
-labels: ['triage']
-assignees: []
 
 body:
   - type: markdown
     attributes:
       value: |
-        Use this template for issues that don't fit the other categories.
-
-  - type: input
-    id: title
-    attributes:
-      label: Title
-      description: A brief title for your issue
-    validations:
-      required: true
+        Use this form if the other categories do not fit.
+        Report security problems through [private vulnerability reporting](https://github.com/civictechdc/votecatcher/security/advisories/new).
+        Leave private voter information, petition images, passwords, and service keys out of public reports.
 
   - type: textarea
     id: description
     attributes:
-      label: Description
-      description: Provide a detailed description of your issue
+      label: What would you like help with?
+      description: Explain what you are trying to do and what would help.
     validations:
       required: true
