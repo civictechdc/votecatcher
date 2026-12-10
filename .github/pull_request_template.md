@@ -20,5 +20,5 @@ For documentation-only changes, describe proofreading and link or command checks
 ## Anything reviewers should know
 <!-- Mention changes to setup, saved data, or compatibility, and any known limits. Write None if there are none. -->
 
-## Screenshots (if screens changed)
+## Screenshots or recording (if screens changed)
 <!-- Show before and after with test data, without private information. Remove this section if no screens changed. -->
