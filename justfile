@@ -150,9 +150,9 @@ security-scan-backend:
     cd backend && uv audit
 
 # Run frontend security scan (bun audit)
-# Ignore list mirrors .github/workflows/ci.yml "Security scan (bun audit)" — keep both in sync.
+# Accepted advisories (shared with CI): frontend/audit-ignore.txt
 security-scan-frontend:
-    cd frontend && bun audit --ignore GHSA-gcqx-w48m-w2h4 --ignore GHSA-3g3m-2fjr-6pw4 --ignore GHSA-g3hv-75wg-m249 --ignore GHSA-h4fr-cmh5-qr62 --ignore GHSA-jfwm-3p3c-6hx5
+    cd frontend && bun audit $(awk '!/^#/ && NF {print "--ignore", $1}' audit-ignore.txt)
 
 # Run SAST with semgrep (full scan)
 sast:

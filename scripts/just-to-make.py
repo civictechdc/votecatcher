@@ -144,7 +144,8 @@ def generate_makefile(variables: list[dict], recipes: list[dict]) -> str:
         # Body - convert {{var}} to $(VAR)
         for body_line in recipe["body"]:
             # Convert 4-space indent to tab
-            make_line = "\t" + body_line.lstrip()
+            # Escape shell $ for Make before turning {{var}} into $(VAR)
+            make_line = "\t" + body_line.lstrip().replace("$", "$$")
             # Convert just interpolation {{var}} to Make $(VAR)
             make_line = re.sub(
                 r"\{\{([a-zA-Z_][a-zA-Z0-9_]*)\}\}",
