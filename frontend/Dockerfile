@@ -5,8 +5,11 @@ WORKDIR /app
 # updates at build time so all installed distro packages get patched versions.
 # DL3008 (pin apt versions) is intentionally ignored: this layer exists to
 # pick up the latest security updates at build time.
+# APT_CACHE_BUST (CI passes the run id) stops a restored layer cache from replaying old packages.
+ARG APT_CACHE_BUST=manual
 # hadolint ignore=DL3008
 RUN echo "deb http://deb.debian.org/debian-security trixie-security main" > /etc/apt/sources.list.d/trixie-security.list \
+    && echo "APT cache bust: ${APT_CACHE_BUST}" \
     && apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
     && apt-get install -y --no-install-recommends libssl3t64 openssl-provider-legacy \
