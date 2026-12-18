@@ -1316,7 +1316,8 @@ jobs:
   e2e-smoke:
     needs: [prepare]
     if: needs.prepare.outputs.backend == 'true' || needs.prepare.outputs.frontend == 'true' || github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    # Playwright 1.60 cannot install Chromium on ubuntu-latest (26.04); move with a Playwright upgrade.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
