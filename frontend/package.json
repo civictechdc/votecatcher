@@ -52,7 +52,7 @@
 		"@eslint/compat": "^2.1.1",
 		"@eslint/js": "^10.0.1",
 		"@faker-js/faker": "^10.6.0",
-		"@openapitools/openapi-generator-cli": "2.41.0",
+		"@openapitools/openapi-generator-cli": "2.44.1",
 		"@playwright/test": "1.60.0",
 		"@storybook/addon-a11y": "^10.6.2",
 		"@storybook/addon-docs": "^10.6.2",
