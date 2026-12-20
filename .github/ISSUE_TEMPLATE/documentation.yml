@@ -1,13 +1,14 @@
 name: Documentation
 description: Report an issue with documentation
-labels: ['documentation', 'triage']
-assignees: []
+labels: ['documentation']
 
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for helping improve our documentation!
+        Report security problems through [private vulnerability reporting](https://github.com/civictechdc/votecatcher/security/advisories/new).
+        Leave private voter information, petition images, passwords, and service keys out of public reports.
 
   - type: textarea
     id: what-needs-changing
@@ -20,22 +21,9 @@ body:
   - type: input
     id: location
     attributes:
-      label: Location
-      description: File or section that needs updating
+      label: Where did you find it?
+      description: Share a page link, file name, or section. If you cannot find it again, say "I don't know".
       placeholder: "e.g., README.md, docs/configuration-modes.md"
-    validations:
-      required: true
-
-  - type: dropdown
-    id: type-of-change
-    attributes:
-      label: Type of change
-      options:
-        - Typo/grammar fix
-        - Missing documentation
-        - Outdated information
-        - New documentation needed
-        - Unclear/confusing content
     validations:
       required: true
 
