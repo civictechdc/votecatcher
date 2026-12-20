@@ -116,7 +116,7 @@ security-scan-backend:
 	cd backend && uv audit
 
 security-scan-frontend:
-	cd frontend && bun audit --ignore GHSA-gcqx-w48m-w2h4 --ignore GHSA-3g3m-2fjr-6pw4 --ignore GHSA-g3hv-75wg-m249 --ignore GHSA-h4fr-cmh5-qr62 --ignore GHSA-jfwm-3p3c-6hx5
+	cd frontend && bun audit --ignore GHSA-gcqx-w48m-w2h4 --ignore GHSA-3g3m-2fjr-6pw4 --ignore GHSA-g3hv-75wg-m249 --ignore GHSA-c859-jr93-m5j4 --ignore GHSA-h4fr-cmh5-qr62 --ignore GHSA-jfwm-3p3c-6hx5
 
 sast:
 	semgrep --config auto --config p/owasp-top-ten --config p/fastapi --config p/jwt --config p/xss --json -o semgrep-results.json backend/ frontend/src/

@@ -1,0 +1,18 @@
+# The `bun` package-ecosystem declaration is required: without it, Dependabot
+# misdetects /frontend as `npm_and_yarn` and fails on `bun.lock` ("Set
+# package-ecosystem: \"bun\" in your dependabot.yml for this directory").
+# Security updates are not supported for the `bun` ecosystem; accepted
+# advisories are tracked by the inline `bun audit` ignore lists in ci.yml
+# ("Security scan (bun audit)" and dependency-advisory-triage) and
+# `just security-scan-frontend`.
+version: 2
+updates:
+  - package-ecosystem: "bun"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "chore(deps)"

@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/civictechdc/votecatcher/security/advisories/new
+    about: Use private reporting for problems that could expose information or allow unauthorized access.
   - name: Slack #vote_catcher
     url: https://civictechdc.slack.com/archives/C04U3D9AWER
     about: Ask questions and discuss with the community
