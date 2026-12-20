@@ -70,7 +70,7 @@
 		"@vitest/browser": "^4.1.12",
 		"@vitest/browser-playwright": "^4.1.12",
 		"@vitest/coverage-v8": "^4.1.12",
-		"archunit": "^2.5.4",
+		"archunit": "^2.5.5",
 		"better-auth": "^1.7.8",
 		"drizzle-kit": "^0.31.11",
 		"drizzle-orm": "^0.45.4",
