@@ -327,6 +327,9 @@ jobs:
         #     reached only via dev/build-time chains (archunit, eslint, typescript-eslint,
         #     openapi-generator-cli); nothing ships to production. Drop the <11 override ceiling in
         #     frontend/package.json when archunit ships minimatch-11 support.
+        #   GHSA-c859-jr93-m5j4 (minimatch MODERATE, escape()): fixed only in 11.0.8+, blocked by the
+        #     same <11 ceiling (eslint, typescript-eslint and archunit all require minimatch <11);
+        #     same dev/build-time chains. Drop together with GHSA-g3hv-75wg-m249.
         #   GHSA-h4fr-cmh5-qr62, GHSA-jfwm-3p3c-6hx5 (fallow LOW x2): fix is fallow 3.34.0 (major);
         #     dev-only architecture-test runner.
         # Runtime dependencies are remediated (SvelteKit 3 LOWs resolved by the Kit 3 upgrade);
@@ -336,6 +339,7 @@ jobs:
           --ignore GHSA-gcqx-w48m-w2h4
           --ignore GHSA-3g3m-2fjr-6pw4
           --ignore GHSA-g3hv-75wg-m249
+          --ignore GHSA-c859-jr93-m5j4
           --ignore GHSA-h4fr-cmh5-qr62
           --ignore GHSA-jfwm-3p3c-6hx5
 
@@ -500,7 +504,7 @@ jobs:
         # outside the ignore list. Anything else on exit 1, or any other
         # exit code, is a tooling error that fails the run (ADR-0012).
         env:
-          IGNORES: "GHSA-gcqx-w48m-w2h4 GHSA-3g3m-2fjr-6pw4 GHSA-g3hv-75wg-m249 GHSA-h4fr-cmh5-qr62 GHSA-jfwm-3p3c-6hx5"
+          IGNORES: "GHSA-gcqx-w48m-w2h4 GHSA-3g3m-2fjr-6pw4 GHSA-g3hv-75wg-m249 GHSA-c859-jr93-m5j4 GHSA-h4fr-cmh5-qr62 GHSA-jfwm-3p3c-6hx5"
         run: |
           cd frontend
           IGNORE_FLAGS=""
@@ -1156,6 +1160,7 @@ jobs:
           push: false
           load: true
           tags: votecatcher-frontend
+          build-args: APT_CACHE_BUST=${{ github.run_id }}
           cache-from: type=local,src=/tmp/.buildx-cache-frontend
           cache-to: type=local,dest=/tmp/.buildx-cache-frontend-new,mode=max
 
