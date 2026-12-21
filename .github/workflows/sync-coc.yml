@@ -29,9 +29,10 @@ jobs:
 
       - name: Compare with local
         id: compare
+        env:
+          UPSTREAM_CONTENT: ${{ steps.fetch.outputs.content }}
         run: |
           LOCAL_CONTENT=$(cat CODE_OF_CONDUCT.md)
-          UPSTREAM_CONTENT="${{ steps.fetch.outputs.content }}"
 
           if [ "$LOCAL_CONTENT" = "$UPSTREAM_CONTENT" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"

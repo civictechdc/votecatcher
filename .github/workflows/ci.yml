@@ -37,6 +37,8 @@ jobs:
               - 'scripts/**'
               - '.github/workflows/**'
               - 'docker-compose*.yml'
+              - '.trivyignore'
+              - 'security/**'
             backend:
               - 'backend/**'
               - *shared
@@ -73,10 +75,12 @@ jobs:
 
       - name: Lint workflows
         run: |
+          # Bump the checksum below with the version (actionlint_<version>_checksums.txt).
           ACTIONLINT_VERSION=1.7.12
           curl -sfL --retry 3 --retry-delay 2 --retry-all-errors \
             -o /tmp/actionlint.tar.gz \
             "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  /tmp/actionlint.tar.gz" | sha256sum -c -
           tar -xzf /tmp/actionlint.tar.gz -C /usr/local/bin actionlint
           # SC2129 (group repeated >> redirects) is style-only and common in the summary steps.
           actionlint -ignore SC2129
@@ -1368,7 +1372,7 @@ jobs:
   ci-result:
     name: CI result
     if: always()
-    needs: [prepare, backend-quality, frontend-quality, frontend-fallow, openapi-freshness, secrets-scan, sast, sca, dast-smoke, e2e-smoke, docker-build]
+    needs: [prepare, backend-quality, frontend-quality, frontend-fallow, dependency-advisory-triage, openapi-freshness, secrets-scan, sast, sca, dast-smoke, dast-full, e2e-smoke, docker-build]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
