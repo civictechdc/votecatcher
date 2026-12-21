@@ -147,24 +147,26 @@ jobs:
           script: |
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const date = new Date().toISOString().split('T')[0];
-            const existing = await github.rest.issues.listForRepo({
+            const title = 'Nightly code quality check failed';
+            const existing = (await github.paginate(github.rest.issues.listForRepo, {
               owner: context.repo.owner,
               repo: context.repo.repo,
               labels: 'nightly-quality',
-              state: 'open'
-            });
-            if (existing.data.length > 0) {
+              state: 'open',
+              per_page: 100
+            })).filter(i => !i.pull_request && i.title === title);
+            if (existing.length > 0) {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                issue_number: existing.data[0].number,
+                issue_number: existing[0].number,
                 body: `Nightly quality check failed again on ${date}.\n[View run](${runUrl})`
               });
             } else {
               await github.rest.issues.create({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                title: 'Nightly code quality check failed',
+                title,
                 labels: ['nightly-quality'],
                 body: `The nightly code quality analysis failed on ${date}.\n\n[View run](${runUrl})\n\nCheck the quality thresholds in the workflow and address the issues.`
               });
@@ -177,13 +179,15 @@ jobs:
           script: |
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const date = new Date().toISOString().split('T')[0];
-            const open = await github.rest.issues.listForRepo({
+            // Only the issue the failure step files; a hand-filed nightly-quality issue stays open.
+            const open = await github.paginate(github.rest.issues.listForRepo, {
               owner: context.repo.owner,
               repo: context.repo.repo,
               labels: 'nightly-quality',
-              state: 'open'
+              state: 'open',
+              per_page: 100
             });
-            for (const issue of open.data.filter(i => !i.pull_request)) {
+            for (const issue of open.filter(i => !i.pull_request && i.title === 'Nightly code quality check failed')) {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,

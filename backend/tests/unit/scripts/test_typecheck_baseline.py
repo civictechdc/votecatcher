@@ -54,11 +54,12 @@ class TypecheckBaselineTests(unittest.TestCase):
         self.output.write_text(
             json.dumps(
                 {
+                    "summary": {"filesAnalyzed": 3},
                     "generalDiagnostics": [
                         diagnostic,
                         diagnostic,
                         {**diagnostic, "severity": "warning"},
-                    ]
+                    ],
                 }
             )
         )
@@ -72,7 +73,9 @@ class TypecheckBaselineTests(unittest.TestCase):
 
     def test_clean_report_records_zero(self):
         self.env["TYPECHECK_STATUS"] = "0"
-        self.output.write_text('{"generalDiagnostics": []}')
+        self.output.write_text(
+            '{"generalDiagnostics": [], "summary": {"filesAnalyzed": 3}}'
+        )
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(
@@ -84,6 +87,7 @@ class TypecheckBaselineTests(unittest.TestCase):
         self.output.write_text(
             json.dumps(
                 {
+                    "summary": {"filesAnalyzed": 3},
                     "generalDiagnostics": [
                         {
                             "severity": "error",
@@ -93,7 +97,7 @@ class TypecheckBaselineTests(unittest.TestCase):
                             "range": {"start": {"line": line, "character": 0}},
                         }
                         for file, line, message in diagnostics
-                    ]
+                    ],
                 }
             )
         )
@@ -135,6 +139,7 @@ class TypecheckBaselineTests(unittest.TestCase):
         )
         self.assertEqual(gate.returncode, 1)
         self.assertIn("app/c.py [reportArgumentType] New problem", gate.stdout)
+        self.assertIn("::error file=backend/app/c.py,line=3::", gate.stdout)
 
     def test_gate_catches_another_copy_of_a_known_error(self):
         gate = self.gate_after_baseline(
@@ -149,13 +154,41 @@ class TypecheckBaselineTests(unittest.TestCase):
         for status, text in (
             ("0", "not JSON"),
             ("0", "{}"),
-            ("2", '{"generalDiagnostics": []}'),
+            ("2", '{"generalDiagnostics": [], "summary": {"filesAnalyzed": 3}}'),
         ):
             self.env["TYPECHECK_STATUS"] = status
             self.output.write_text(text)
             gate = self.run_script("check-typecheck-baseline.sh")
             self.assertNotEqual(gate.returncode, 0, text)
             self.assertNotIn("passed", gate.stdout)
+
+    def test_gate_fails_when_no_files_were_analyzed(self):
+        self.gate_after_baseline()
+        self.output.write_text(
+            '{"generalDiagnostics": [], "summary": {"filesAnalyzed": 0}}'
+        )
+        gate = self.run_script("check-typecheck-baseline.sh")
+        self.assertNotEqual(gate.returncode, 0)
+        self.assertIn("analyzed no files", gate.stderr)
+
+    def test_tool_failure_prints_its_stderr(self):
+        stub = self.root / "bin/uv"
+        stub.write_text('#!/bin/sh\necho "config broken" >&2\nexit 3\n')
+        gate = self.run_script("check-typecheck-baseline.sh")
+        self.assertEqual(gate.returncode, 3)
+        self.assertIn("config broken", gate.stderr)
+
+    def test_gate_reports_bad_or_missing_baseline_cleanly(self):
+        self.report(("app/a.py", 1, "Old problem"))
+        for text in ("not JSON", "[]", None):
+            if text is None:
+                self.baseline.unlink()
+            else:
+                self.baseline.write_text(text)
+            gate = self.run_script("check-typecheck-baseline.sh")
+            self.assertEqual(gate.returncode, 1, text)
+            self.assertIn("::error::", gate.stderr, text)
+            self.assertNotIn("Traceback", gate.stderr, text)
 
     def test_gate_rejects_old_count_only_baseline(self):
         self.baseline.write_text('{"count": 1, "errors": {"/abs/app/a.py:2:0": "Old"}}')
@@ -168,6 +201,7 @@ class TypecheckBaselineTests(unittest.TestCase):
         self.output.write_text(
             json.dumps(
                 {
+                    "summary": {"filesAnalyzed": 3},
                     "generalDiagnostics": [
                         {
                             "severity": "error",
@@ -175,7 +209,7 @@ class TypecheckBaselineTests(unittest.TestCase):
                             "message": "Wrong type",
                             "range": {"start": {"line": 0, "character": 0}},
                         }
-                    ]
+                    ],
                 }
             )
         )
@@ -185,7 +219,9 @@ class TypecheckBaselineTests(unittest.TestCase):
 
     def test_tool_failure_preserves_baseline_even_with_valid_json(self):
         self.env["TYPECHECK_STATUS"] = "2"
-        self.output.write_text('{"generalDiagnostics": []}')
+        self.output.write_text(
+            '{"generalDiagnostics": [], "summary": {"filesAnalyzed": 3}}'
+        )
         result = self.run_script()
         self.assertEqual(result.returncode, 2)
         self.assertEqual(self.baseline.read_bytes(), self.original)

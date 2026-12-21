@@ -16,7 +16,8 @@ from pathlib import Path
 BASELINE = Path("backend/typecheck-baseline.json")
 
 
-def current_errors() -> Counter:
+def current_errors() -> tuple[Counter, dict[str, list[str]]]:
+    """Return error counts per identity, and the file:line locations of each."""
     run = subprocess.run(
         ["uv", "run", "basedpyright", "--outputjson"],
         cwd="backend",
@@ -26,12 +27,18 @@ def current_errors() -> Counter:
     )
     # basedpyright exits 1 when it finds errors; anything higher is a tool failure.
     if run.returncode > 1:
+        print(run.stderr, file=sys.stderr)
         print(f"::error::basedpyright failed (exit {run.returncode}); no result.")
         sys.exit(run.returncode)
     try:
-        diagnostics = json.loads(run.stdout)["generalDiagnostics"]
+        report = json.loads(run.stdout)
+        diagnostics = report["generalDiagnostics"]
+        # An empty report from a run that analyzed nothing must not read as clean.
+        if not report["summary"]["filesAnalyzed"]:
+            sys.exit("::error::basedpyright analyzed no files; no result.")
         root = Path("backend").resolve()
         errors = Counter()
+        where: dict[str, list[str]] = {}
         for d in diagnostics:
             if d["severity"] != "error":
                 continue
@@ -39,14 +46,19 @@ def current_errors() -> Counter:
             if path.is_absolute() and path.resolve().is_relative_to(root):
                 path = path.resolve().relative_to(root)
             message = " ".join(d["message"].split())
-            errors[f"{path.as_posix()} [{d.get('rule', '')}] {message}"] += 1
+            identity = f"{path.as_posix()} [{d.get('rule', '')}] {message}"
+            errors[identity] += 1
+            line = d["range"]["start"]["line"] + 1
+            where.setdefault(identity, []).append(
+                f"file=backend/{path.as_posix()},line={line}"
+            )
     except (ValueError, KeyError, TypeError) as e:
         sys.exit(f"::error::Unreadable basedpyright report ({e!r}); no result.")
-    return errors
+    return errors, where
 
 
 def update() -> None:
-    errors = current_errors()
+    errors, _ = current_errors()
     BASELINE.write_text(
         json.dumps(
             {"count": sum(errors.values()), "errors": dict(sorted(errors.items()))},
@@ -62,7 +74,10 @@ def check() -> None:
         sys.exit(
             f"::error::{BASELINE} not found. Run scripts/update-typecheck-baseline.sh."
         )
-    known = json.loads(BASELINE.read_text()).get("errors")
+    try:
+        known = json.loads(BASELINE.read_text()).get("errors")
+    except (ValueError, AttributeError):
+        known = None
     if not isinstance(known, dict) or not all(
         isinstance(n, int) for n in known.values()
     ):
@@ -71,10 +86,12 @@ def check() -> None:
             "Run scripts/update-typecheck-baseline.sh."
         )
     known = Counter(known)
-    errors = current_errors()
+    errors, where = current_errors()
     new, fixed = errors - known, known - errors
     for error, n in sorted(new.items()):
-        print(f"::error::New type error ({n}x): {error}")
+        # Which copies are new can't be told apart, so every location is listed.
+        for location in where[error]:
+            print(f"::error {location}::New type error ({n}x): {error}")
     if new:
         print(
             f"{sum(new.values())} new type errors. Fix them, or run "
