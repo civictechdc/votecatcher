@@ -96,7 +96,10 @@ jobs:
           if [ -f vulture-report.txt ]; then
             DEAD_COUNT=$(grep -c ':' vulture-report.txt || true)
             echo "Dead code items (Python): ${DEAD_COUNT}"
-            if [ "$DEAD_COUNT" -gt 50 ]; then
+            if [ -z "$DEAD_COUNT" ]; then
+              echo "::error::Could not read the vulture report"
+              FAIL=1
+            elif [ "$DEAD_COUNT" -gt 50 ]; then
               echo "::error::Dead code items above 50 threshold: ${DEAD_COUNT}"
               FAIL=1
             fi
