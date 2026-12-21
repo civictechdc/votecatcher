@@ -32,7 +32,7 @@ Gate advisory freshness by event type, not by branch:
 2. **Push-to-main runs stop gating on advisory freshness only.** The `uv audit`/`bun audit` steps are skipped on `push` and `schedule` events. Gates that reflect our code or shipped images stay unconditional on main: `bandit`, the backend security test suite, `vulture`, the SCA scans (osv-scanner, Trivy filesystem), and the Docker image Trivy gates all remain hard on every trigger.
 3. **A triage job owns main's freshness.** It runs on the nominal weekly cron, after every main push, and on demand (`workflow_dispatch`), re-audits main with the same accepted list, and files (or updates) a `dependency-advisories`-labeled issue with the full audit output. Advisory findings never fail the job — the audit steps exit 0 on findings and only the issue records them. Tooling failures (dependency install, audit crashes, GitHub API errors) do fail the run by design, so infrastructure problems stay visible instead of being swallowed into "no advisories". A human triages findings: bump the dependency, add a justified ignore, or accept the risk on the issue. A clean re-audit comments on and closes any open triage issue.
 
-The local recipes `just security-scan-backend` / `just security-scan-frontend` are unchanged — developers triaging locally still see advisory failures immediately.
+The local recipes `just security-scan-backend` / `just security-scan-frontend` stay hard gates (`security-scan-frontend` reads the same `frontend/audit-ignore.txt`), so developers triaging locally still see advisory failures immediately.
 
 ### Same-day advisory scenario
 
@@ -86,5 +86,5 @@ Advisory published 14:00, main last merged green 10:00. Under the old policy, th
 
 - #210 — `fix(backend): bump opentelemetry-api to 1.45.2 (GHSA-mf5v-w3w3-f6cg)` (the first of the three remediations that motivated this ADR)
 - `.github/workflows/ci.yml` — `dependency-audit` steps (PR-only) and `dependency-advisory-triage` job
-- `justfile` — `security-scan-backend` / `security-scan-frontend` (unchanged local gates)
+- `justfile` — `security-scan-backend` / `security-scan-frontend` (local hard gates; the frontend one reads `frontend/audit-ignore.txt`)
 - GHSA-mmhr-3c5m-f64f (soupsieve), GHSA-5pm8-86m8-9m6r (basic-ftp, published 2026-11-12), GHSA-mf5v-w3w3-f6cg (opentelemetry-api) — the advisories that reddened main across 2026-11-12/13

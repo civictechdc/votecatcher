@@ -480,6 +480,7 @@ jobs:
         # exit code, is a tooling error that fails the run (ADR-0012).
         run: |
           cd frontend
+          [ -f audit-ignore.txt ] || { echo "::error::frontend/audit-ignore.txt is missing"; exit 1; }
           IGNORES=$(awk '!/^#/ && NF {print $1}' audit-ignore.txt)
           IGNORE_FLAGS=""
           for id in $IGNORES; do IGNORE_FLAGS="$IGNORE_FLAGS --ignore $id"; done

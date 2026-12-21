@@ -9,4 +9,4 @@ GHSA-gcqx-w48m-w2h4  deepmerge LOW | no fixed release upstream (4.3.1 is latest)
 GHSA-g3hv-75wg-m249  minimatch MODERATE | fixed only in 11.0.1+, but archunit (needs ^10, uses makeRe) breaks on 11; dev chains only (archunit, eslint, typescript-eslint, openapi-generator-cli) | @kvithayathil | 2027-03-01, or when archunit supports minimatch 11 (then drop the <11 override in frontend/package.json)
 GHSA-c859-jr93-m5j4  minimatch MODERATE | escape() fix only in 11.0.8+, blocked by the same <11 ceiling (eslint, typescript-eslint and archunit require minimatch <11); same dev chains | @kvithayathil | 2027-03-01, drop together with GHSA-g3hv-75wg-m249
 GHSA-h4fr-cmh5-qr62  fallow LOW | fix is fallow 3.34.0 (major); dev-only architecture-test runner | @kvithayathil | 2027-03-01, or on the fallow major upgrade
-GHSA-jfwm-3p3c-6hx5  fallow LOW | same as above | @kvithayathil | 2027-03-01, or on the fallow major upgrade
+GHSA-jfwm-3p3c-6hx5  fallow LOW | fix is fallow 3.34.0 (major); dev-only architecture-test runner | @kvithayathil | 2027-03-01, or on the fallow major upgrade
