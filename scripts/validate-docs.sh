@@ -9,14 +9,14 @@ ERRORS=0
 GUIDES=()
 while read -r f; do GUIDES+=("$f"); done < <(git ls-files README.md CONTRIBUTING.md 'docs/*.md' '.devcontainer/*.md' 'frontend/README.md' 'frontend/playwrite/*.md')
 
-# V8: Relative links point to files that exist
+# V8: Relative links point to files that exist (fenced code blocks are examples, not links)
 check_relative_links() {
 	echo "=== Checking relative links ==="
 	local f link bad=""
 	for f in "${GUIDES[@]}"; do
 		while read -r link; do
 			[ -e "$(dirname "$f")/$link" ] || bad+="$f -> $link"$'\n'
-		done < <(grep -oE '\]\([^)#[:space:]]+' "$f" | sed 's/^](//' | grep -vE '^(https?|mailto):' || true)
+		done < <(awk '/^[[:space:]]*```/ { fence = !fence; next } !fence' "$f" | grep -oE '\]\([^)#[:space:]]+' | sed 's/^](//' | grep -vE '^(https?|mailto):' || true)
 	done
 	report "$bad" "Broken relative links:" "Relative links resolve"
 }

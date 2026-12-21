@@ -215,8 +215,6 @@ cd frontend
 
 # Type check
 bun run check
-# or
-bun run check
 
 # Lint
 bun run lint
