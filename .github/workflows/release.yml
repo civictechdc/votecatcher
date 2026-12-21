@@ -18,7 +18,13 @@ jobs:
         uses: extractions/setup-just@v2
 
       - name: Install syft
-        run: curl -sfL https://raw.githubusercontent.com/anchore/syft/v1.42.3/install.sh | sh -s -- -b /usr/local/bin
+        # Bump the checksum together with the version (syft_<ver>_checksums.txt on the release).
+        run: |
+          curl -sfL --retry 3 --retry-delay 2 --retry-all-errors -o /tmp/syft.tar.gz \
+            https://github.com/anchore/syft/releases/download/v1.42.3/syft_1.42.3_linux_amd64.tar.gz
+          echo "0d6be741479eddd2c8644a288990c04f3df0d609bbc1599a005532a9dff63509  /tmp/syft.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/syft.tar.gz -C /usr/local/bin syft
+          syft version
 
       - name: Generate SBOMs
         run: just sbom
@@ -56,13 +62,13 @@ jobs:
           fetch-depth: 0
 
       - name: Install git-cliff
+        # Bump the checksum together with the version (sha256 of the release's .tar.gz).
         run: |
           CLIFF_VER="v2.12.0"
           URL="https://github.com/orhun/git-cliff/releases/download/${CLIFF_VER}/git-cliff-${CLIFF_VER#v}-x86_64-unknown-linux-gnu.tar.gz"
-          for i in 1 2 3; do
-            curl -sfL "$URL" | tar xz --strip-components=1 -C /usr/local/bin && break
-            echo "Retry $i..." && sleep 5
-          done
+          curl -sfL --retry 3 --retry-delay 5 --retry-all-errors -o /tmp/git-cliff.tar.gz "$URL"
+          echo "6241bd23554daf527ca8ff0dc475a272b0155bede8a000e7a9d74b771036a7bd  /tmp/git-cliff.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/git-cliff.tar.gz --strip-components=1 -C /usr/local/bin
           git-cliff --version
 
       - name: Generate new version section

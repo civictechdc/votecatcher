@@ -180,7 +180,7 @@ Keep PRs concise and clear:
 
 ### CI Checks
 
-`CI result` sums up the jobs below: it passes only when each one passed or was skipped because the change does not touch its area (documentation-only changes skip the app checks). Changes to `scripts/`, `.github/workflows/`, `justfile` or `docker-compose*.yml` run the backend and frontend checks. A newer push to the same PR cancels the older run.
+`CI result` sums up the jobs below: it passes only when each one passed or was skipped because the change does not touch its area (documentation-only changes skip the app checks). Changes to `scripts/`, `.github/workflows/`, `justfile`, `docker-compose*.yml`, `.trivyignore` or `security/` run the backend and frontend checks. A newer push to the same PR cancels the older run.
 
 | Check | What it validates |
 |-------|-------------------|
