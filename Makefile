@@ -101,7 +101,8 @@ migrate:
 migrate-down:
 	cd backend && uv run alembic downgrade -1
 
-migrate-create: MSG=$(or $MSG,description)
+migrate-create: MSG ?= description
+migrate-create:
 	cd backend && uv run alembic revision --autogenerate -m "$(MSG)"
 
 db-reset:

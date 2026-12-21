@@ -6,7 +6,6 @@
 # All chains below are dev/build-time only; nothing ships to production.
 
 GHSA-gcqx-w48m-w2h4  deepmerge LOW | no fixed release upstream (4.3.1 is latest); build-time via @sveltejs/vite-plugin-svelte and adapter-node > @rollup/plugin-node-resolve | @kvithayathil | 2027-03-01, or when deepmerge > 4.3.1 ships
-GHSA-3g3m-2fjr-6pw4  glob MODERATE | fixed in 14.0.2+, but bun.lock resolves four glob majors so forcing 14 is high blast radius; flagged instance is the dev codegen CLI (@openapitools/openapi-generator-cli) | @kvithayathil | 2027-03-01, or when openapi-generator-cli moves to glob 14
 GHSA-g3hv-75wg-m249  minimatch MODERATE | fixed only in 11.0.1+, but archunit (needs ^10, uses makeRe) breaks on 11; dev chains only (archunit, eslint, typescript-eslint, openapi-generator-cli) | @kvithayathil | 2027-03-01, or when archunit supports minimatch 11 (then drop the <11 override in frontend/package.json)
 GHSA-c859-jr93-m5j4  minimatch MODERATE | escape() fix only in 11.0.8+, blocked by the same <11 ceiling (eslint, typescript-eslint and archunit require minimatch <11); same dev chains | @kvithayathil | 2027-03-01, drop together with GHSA-g3hv-75wg-m249
 GHSA-h4fr-cmh5-qr62  fallow LOW | fix is fallow 3.34.0 (major); dev-only architecture-test runner | @kvithayathil | 2027-03-01, or on the fallow major upgrade

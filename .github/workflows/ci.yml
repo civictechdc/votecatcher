@@ -314,6 +314,7 @@ jobs:
         # Accepted advisories, each with reason, owner and review date: frontend/audit-ignore.txt
         run: |
           cd frontend
+          [ -f audit-ignore.txt ] || { echo "::error::frontend/audit-ignore.txt is missing"; exit 1; }
           # shellcheck disable=SC2046
           bun audit $(awk '!/^#/ && NF {print "--ignore", $1}' audit-ignore.txt)
 
