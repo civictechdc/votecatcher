@@ -1,6 +1,8 @@
 """Run the workflow's actual issue-management script against a fake GitHub API."""
 
 import json
+import os
+import shutil
 import subprocess
 import unittest
 from pathlib import Path
@@ -21,13 +23,16 @@ issues.getLabel = async () => {
   return {data: {name: 'dependency-advisories'}};
 };
 const github = {rest: {issues}, paginate: async (method, args) => {
+  calls.push({name: 'paginate', method: method === issues.listForRepo ? 'listForRepo' : 'other', args});
   return input.existing || [];
 }};
 const summary = {addHeading() {return this;}, addRaw() {return this;}, async write() {}};
 const core = {summary, info() {}, setFailed(message) {calls.push({name: 'failed', message});}};
 const context = {repo: {owner: 'example', repo: 'app'}, serverUrl: 'https://github.com', runId: 1};
-process.env.UV_STATUS = input.uv || 'clean';
-process.env.BUN_STATUS = input.bun || 'clean';
+for (const [key, name] of [['uv', 'UV_STATUS'], ['bun', 'BUN_STATUS']]) {
+  if (input[key] === null) delete process.env[name];
+  else process.env[name] = input[key] || 'clean';
+}
 const fakeRequire = name => {
   if (name !== 'fs') throw new Error('unexpected require');
   return {readFileSync: () => input.audit || 'example audit'};
@@ -44,6 +49,8 @@ const AsyncFunction = Object.getPrototypeOf(async function() {}).constructor;
 """
 
 
+# CI must run these; only a local run without node skips them.
+@unittest.skipUnless(shutil.which("node") or os.environ.get("CI"), "node not installed")
 class DependencyTriageTests(unittest.TestCase):
     def run_workflow(self, **data):
         workflow = yaml.safe_load(WORKFLOW.read_text())
@@ -61,6 +68,10 @@ class DependencyTriageTests(unittest.TestCase):
             check=True,
         )
         return json.loads(result.stdout)
+
+    @staticmethod
+    def names(result):
+        return [c["name"] for c in result["calls"] if c["name"] != "paginate"]
 
     def test_clean_closes_all_issues_including_later_pages_but_not_prs(self):
         result = self.run_workflow(
@@ -81,30 +92,49 @@ class DependencyTriageTests(unittest.TestCase):
                 ],
                 [1, 2],
             )
+        for call in result["calls"]:
+            if call["name"] == "update":
+                self.assertEqual(call["args"]["state"], "closed")
+
+    def test_lists_only_open_advisory_issues(self):
+        result = self.run_workflow()
+        [call] = [c for c in result["calls"] if c["name"] == "paginate"]
+        self.assertEqual(call["method"], "listForRepo")
+        self.assertEqual(call["args"]["labels"], "dependency-advisories")
+        self.assertEqual(call["args"]["state"], "open")
+
+    def test_unset_status_is_an_error_not_clean(self):
+        result = self.run_workflow(uv=None, bun=None, existing=[{"number": 1}])
+        self.assertEqual(self.names(result), ["failed"])
+
+    def test_findings_comment_only_on_first_of_several_issues(self):
+        result = self.run_workflow(
+            bun="findings", existing=[{"number": 4}, {"number": 5}]
+        )
+        self.assertEqual(self.names(result), ["createComment"])
+        [comment] = [c for c in result["calls"] if c["name"] == "createComment"]
+        self.assertEqual(comment["args"]["issue_number"], 4)
 
     def test_clean_without_tickets_does_not_write(self):
         result = self.run_workflow()
-        self.assertEqual([call["name"] for call in result["calls"]], [])
+        self.assertEqual(self.names(result), [])
 
     def test_missing_label_is_created_before_new_issue(self):
         result = self.run_workflow(bun="findings", labelError=404)
-        writes = [
-            call["name"] for call in result["calls"] if call["name"] != "paginate"
-        ]
-        self.assertEqual(writes, ["createLabel", "create"])
+        self.assertEqual(self.names(result), ["createLabel", "create"])
 
     def test_existing_label_is_not_recreated(self):
         result = self.run_workflow(bun="findings")
-        self.assertEqual([call["name"] for call in result["calls"]], ["create"])
+        self.assertEqual(self.names(result), ["create"])
 
     def test_label_lookup_failure_is_not_treated_as_missing(self):
         result = self.run_workflow(bun="findings", labelError=500)
         self.assertIn("error", result)
-        self.assertEqual([call["name"] for call in result["calls"]], [])
+        self.assertEqual(self.names(result), [])
 
     def test_tooling_error_leaves_existing_issues_open(self):
         result = self.run_workflow(uv="error", existing=[{"number": 1}])
-        self.assertEqual([call["name"] for call in result["calls"]], ["failed"])
+        self.assertEqual(self.names(result), ["failed"])
 
     def test_findings_update_existing_ticket_and_sanitize_audit_text(self):
         result = self.run_workflow(
