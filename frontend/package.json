@@ -41,7 +41,7 @@
 		"esbuild": "^0.28.2",
 		"lucide-svelte": "^1.0.1",
 		"path-to-regexp": "^8.4.2",
-		"playwright-core": "1.60.0",
+		"playwright-core": "1.66.1",
 		"postcss": "^8.5.30",
 		"postgres": "^3.4.9",
 		"tailwind-merge": "^3.7.0"
