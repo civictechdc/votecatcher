@@ -21,6 +21,7 @@ permissions:
 jobs:
   sync-and-benchmark:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -46,6 +47,7 @@ jobs:
           ARGS=""
           if [ -n "${{ inputs.model }}" ]; then ARGS="$ARGS ${{ inputs.model }}"; fi
           if [ -n "${{ inputs.range }}" ]; then ARGS="$ARGS --range ${{ inputs.range }}"; fi
+          # shellcheck disable=SC2086 # ARGS is a deliberately word-split argument list
           python scripts/changelog-bench.py $ARGS
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

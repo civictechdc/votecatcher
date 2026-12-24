@@ -7,7 +7,10 @@ on:
 
 jobs:
   generate-sbom:
+    # Publishing happens in this job, so it must wait for the release checks.
+    needs: release-checks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -15,7 +18,13 @@ jobs:
         uses: extractions/setup-just@v2
 
       - name: Install syft
-        run: curl -sfL https://raw.githubusercontent.com/anchore/syft/v1.42.3/install.sh | sh -s -- -b /usr/local/bin
+        # Bump the checksum together with the version (syft_<ver>_checksums.txt on the release).
+        run: |
+          curl -sfL --retry 3 --retry-delay 2 --retry-all-errors -o /tmp/syft.tar.gz \
+            https://github.com/anchore/syft/releases/download/v1.42.3/syft_1.42.3_linux_amd64.tar.gz
+          echo "0d6be741479eddd2c8644a288990c04f3df0d609bbc1599a005532a9dff63509  /tmp/syft.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/syft.tar.gz -C /usr/local/bin syft
+          syft version
 
       - name: Generate SBOMs
         run: just sbom
@@ -41,6 +50,7 @@ jobs:
   summarize-changelog:
     needs: generate-sbom
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
       models: read
@@ -52,18 +62,19 @@ jobs:
           fetch-depth: 0
 
       - name: Install git-cliff
+        # Bump the checksum together with the version (sha256 of the release's .tar.gz).
         run: |
           CLIFF_VER="v2.12.0"
           URL="https://github.com/orhun/git-cliff/releases/download/${CLIFF_VER}/git-cliff-${CLIFF_VER#v}-x86_64-unknown-linux-gnu.tar.gz"
-          for i in 1 2 3; do
-            curl -sfL "$URL" | tar xz --strip-components=1 -C /usr/local/bin && break
-            echo "Retry $i..." && sleep 5
-          done
+          curl -sfL --retry 3 --retry-delay 5 --retry-all-errors -o /tmp/git-cliff.tar.gz "$URL"
+          echo "6241bd23554daf527ca8ff0dc475a272b0155bede8a000e7a9d74b771036a7bd  /tmp/git-cliff.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/git-cliff.tar.gz --strip-components=1 -C /usr/local/bin
           git-cliff --version
 
       - name: Generate new version section
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
-          TAG=${{ github.ref_name }}
           PREV_TAG=$(git tag --sort=-v:refname | grep -A1 "^${TAG}$" | tail -1)
           if [ "$PREV_TAG" = "$TAG" ]; then
             RANGE="$TAG"
@@ -102,18 +113,32 @@ jobs:
           CHANGELOG_MIN_COMMITS: ${{ vars.CHANGELOG_MIN_COMMITS || '6' }}
 
       - name: Commit summarized changelog
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add CHANGELOG.md
           git diff --cached --quiet && echo "No changes to commit" && exit 0
-          git commit -m "docs: summarize changelog for ${{ github.ref_name }}"
+          git commit -m "docs: summarize changelog for ${TAG}"
           git push
 
-  edge-functions-check:
+  release-checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check tag matches recorded versions
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          want="${TAG#v}"
+          fail=0
+          grep -qxF "version = \"$want\"" .cz.toml || { echo "::error::.cz.toml version does not match $TAG"; fail=1; }
+          grep -qxF "version = \"$want\"" backend/pyproject.toml || { echo "::error::backend/pyproject.toml version does not match $TAG"; fail=1; }
+          grep -qF "\"version\": \"$want\"," frontend/package.json || { echo "::error::frontend/package.json version does not match $TAG"; fail=1; }
+          exit "$fail"
 
       - name: Setup Deno
         uses: denoland/setup-deno@v2
