@@ -1,5 +1,7 @@
 # Backend Architecture Improvements — Session Log
 
+> **Historical session log** from the `refactor/svelte_frontend` branch, kept for reference. It does not describe the current code or process.
+
 **Branch:** `refactor/svelte_frontend` (259 commits ahead of `origin/main`)
 **Status:** Sessions 1–25 committed. Session 26 in progress (uncommitted).
 **Backend:** 832 passed, 0 failures, 8 skipped | Ruff: 0 errors | detect-secrets: clean

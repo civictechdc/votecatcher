@@ -13,7 +13,7 @@
 ## Included Runtimes
 
 - Node.js 24
-- Bun 1.3.14
+- Bun 1.4.3
 
 ## Running the Application
 

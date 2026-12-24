@@ -169,7 +169,7 @@ Brief description (1-2 sentences)
 
 ## Documentation
 - [Architecture](docs/architecture/README.md) - System design and decisions
-- [API Reference](docs/api/README.md) - API documentation
+- [API Reference](backend/openapi.yaml) - OpenAPI contract (served at `/docs` when the backend runs)
 - [Development](docs/development/README.md) - Local development guide
 - [Deployment](docs/deployment/README.md) - Deployment guides
 
