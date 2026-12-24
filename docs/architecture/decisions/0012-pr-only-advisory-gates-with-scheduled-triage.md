@@ -28,11 +28,11 @@ When an advisory lands hours after a green merge, the next push-to-main CI run f
 
 Gate advisory freshness by event type, not by branch:
 
-1. **PRs keep the hard gates.** `uv audit` and `bun audit` (with the documented ignore list) fail the PR quality jobs when they report advisories. A PR is exactly where a fix can be requested alongside the change under review.
+1. **PRs keep the hard gates.** `uv audit` and `bun audit` (ignoring only the advisories accepted in `frontend/audit-ignore.txt`) fail the PR quality jobs when they report advisories. A PR is exactly where a fix can be requested alongside the change under review.
 2. **Push-to-main runs stop gating on advisory freshness only.** The `uv audit`/`bun audit` steps are skipped on `push` and `schedule` events. Gates that reflect our code or shipped images stay unconditional on main: `bandit`, the backend security test suite, `vulture`, the SCA scans (osv-scanner, Trivy filesystem), and the Docker image Trivy gates all remain hard on every trigger.
-3. **A triage job owns main's freshness.** It runs on the nominal weekly cron, after every main push, and on demand (`workflow_dispatch`), re-audits main with the same ignore lists, and files (or updates) a `dependency-advisories`-labeled issue with the full audit output. Advisory findings never fail the job — the audit steps exit 0 on findings and only the issue records them. Tooling failures (dependency install, audit crashes, GitHub API errors) do fail the run by design, so infrastructure problems stay visible instead of being swallowed into "no advisories". A human triages findings: bump the dependency, add a justified ignore, or accept the risk on the issue. A clean re-audit comments on and closes any open triage issue.
+3. **A triage job owns main's freshness.** It runs on the nominal weekly cron, after every main push, and on demand (`workflow_dispatch`), re-audits main with the same accepted list, and files (or updates) a `dependency-advisories`-labeled issue with the full audit output. Advisory findings never fail the job — the audit steps exit 0 on findings and only the issue records them. Tooling failures (dependency install, audit crashes, GitHub API errors) do fail the run by design, so infrastructure problems stay visible instead of being swallowed into "no advisories". A human triages findings: bump the dependency, add a justified ignore, or accept the risk on the issue. A clean re-audit comments on and closes any open triage issue.
 
-The local recipes `just security-scan-backend` / `just security-scan-frontend` are unchanged — developers triaging locally still see advisory failures immediately.
+The local recipes `just security-scan-backend` / `just security-scan-frontend` stay hard gates (`security-scan-frontend` reads the same `frontend/audit-ignore.txt`), so developers triaging locally still see advisory failures immediately.
 
 ### Same-day advisory scenario
 
@@ -44,7 +44,7 @@ Advisory published 14:00, main last merged green 10:00. Under the old policy, th
 - The audit steps carry `if: github.event_name == 'pull_request'`, so push/schedule runs cannot hard-fail on advisories; job summaries annotate the skip.
 - `dependency-advisory-triage` runs on `schedule`, `workflow_dispatch`, and `push` (the push trigger is already main-only), holds `issues: write`, and serializes via a `concurrency` group. Advisory findings cannot fail it: the audit steps exit 0 on findings (exit-code 1) and only the issue records them; other audit exit codes and infrastructure failures fail the run by design.
 - bun's exit 1 conflates findings with registry/malformed-response errors — and its `--json` mode does not apply `--ignore` (it lists every advisory, ignored or not) — so the triage job classifies bun's exit 1 as findings only when the corroborating `bun audit --json` report parses and contains an advisory id outside the ignore list; otherwise the run fails as a tooling error.
-- `just security-scan-backend` / `just security-scan-frontend` still run both audits hard for local use; their ignore-list comments stay in sync with CI.
+- `just security-scan-backend` / `just security-scan-frontend` still run both audits hard for local use; the frontend recipe reads the same `frontend/audit-ignore.txt` as CI.
 
 ## Consequences
 
@@ -62,7 +62,7 @@ Advisory published 14:00, main last merged green 10:00. Under the old policy, th
 
 ### Neutral
 
-- The ignore list now lives in three places (PR gate, triage job, justfile recipe); each carries a keep-in-sync comment.
+- The accepted bun advisories live in one file, `frontend/audit-ignore.txt`, read by the PR gate, the triage job and the justfile recipe. Each entry records its reason, owner and review date. (Until 2026-12, the list was copied into those three places with keep-in-sync comments.)
 - The scheduled job depends on the default `GITHUB_TOKEN` having issues-write permission, which is explicit on the job.
 
 ## Alternatives Considered
@@ -86,5 +86,5 @@ Advisory published 14:00, main last merged green 10:00. Under the old policy, th
 
 - #210 — `fix(backend): bump opentelemetry-api to 1.45.2 (GHSA-mf5v-w3w3-f6cg)` (the first of the three remediations that motivated this ADR)
 - `.github/workflows/ci.yml` — `dependency-audit` steps (PR-only) and `dependency-advisory-triage` job
-- `justfile` — `security-scan-backend` / `security-scan-frontend` (unchanged local gates)
+- `justfile` — `security-scan-backend` / `security-scan-frontend` (local hard gates; the frontend one reads `frontend/audit-ignore.txt`)
 - GHSA-mmhr-3c5m-f64f (soupsieve), GHSA-5pm8-86m8-9m6r (basic-ftp, published 2026-11-12), GHSA-mf5v-w3w3-f6cg (opentelemetry-api) — the advisories that reddened main across 2026-11-12/13

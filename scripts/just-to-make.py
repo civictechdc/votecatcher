@@ -127,24 +127,23 @@ def generate_makefile(variables: list[dict], recipes: list[dict]) -> str:
         doc = f" ## {recipe['doc']}" if recipe["doc"] else ""
 
         # Handle arguments with defaults
-        params_str = ""
         if recipe["params"]:
-            # Extract: (arg="default") or arg="default" -> MSG=$(or $(MSG),default)
+            # arg="default" -> a target-specific default, overridable with `make target MSG=...`.
+            # It must be its own line: `target: VAR=value` is an assignment, not a rule.
             param_match = re.findall(
                 r'([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*["\']([^"\']*)["\']', recipe["params"]
             )
-            if param_match:
-                params_str = " ".join(
-                    f"{p.upper()}=$(or ${p.upper()},{d})" for p, d in param_match
-                )
+            for p, d in param_match:
+                lines.append(f"{recipe['name']}: {p.upper()} ?= {d}")
 
-        header = f"{recipe['name']}:{' ' + params_str if params_str else ''}{' ' + deps if deps else ''}{doc}"
+        header = f"{recipe['name']}:{' ' + deps if deps else ''}{doc}"
         lines.append(header)
 
         # Body - convert {{var}} to $(VAR)
         for body_line in recipe["body"]:
             # Convert 4-space indent to tab
-            make_line = "\t" + body_line.lstrip()
+            # Escape shell $ for Make before turning {{var}} into $(VAR)
+            make_line = "\t" + body_line.lstrip().replace("$", "$$")
             # Convert just interpolation {{var}} to Make $(VAR)
             make_line = re.sub(
                 r"\{\{([a-zA-Z_][a-zA-Z0-9_]*)\}\}",
