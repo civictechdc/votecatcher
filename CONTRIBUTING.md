@@ -9,7 +9,7 @@ Thanks for your interest in contributing. This guide covers development setup, c
 - [Python 3.12+](https://www.python.org/downloads/) (3.13 recommended)
 - [uv](https://docs.astral.sh/uv/) — Python package manager
 - [Node.js 24](https://nodejs.org/) (required for the production runtime)
-- [Bun 1.3.14](https://bun.sh/) runtime and package manager
+- [Bun 1.4.3](https://bun.sh/) runtime and package manager
 - [Git](https://git-scm.com/)
 - [just](https://github.com/casey/just) — Task runner
 - Docker (optional, for PostgreSQL and containerized dev)
@@ -72,7 +72,7 @@ just dev
 | Tool | Command | Purpose |
 |------|---------|---------|
 | oxlint | `just lint-frontend` | Linting |
-| oxfmt | `just fmt:check` (in frontend/) | Formatting |
+| oxfmt | `bun run fmt:check` (in frontend/) | Formatting |
 | svelte-check | `just typecheck-frontend` | Type checking |
 | vitest + playwright | `just test-frontend` | Tests |
 
