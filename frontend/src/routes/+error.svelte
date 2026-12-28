@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button } from '#lib/components/ui/index.ts';
-	import { AlertTriangle, Home, RefreshCw } from 'lucide-svelte';
+	import { Button } from "#lib/components/ui/index.ts";
+	import { AlertTriangle, Home, RefreshCw } from "lucide-svelte";
 
 	// Kit 3 passes error boundaries a single `error` prop: an `HttpError`
 	// (from `error(status, body)` — has `status` and `body.message`) or a
@@ -12,17 +12,17 @@
 	const message = $derived(error?.body?.message ?? error?.message ?? undefined);
 
 	const statusMessage: Record<number, string> = {
-		400: 'Bad Request',
-		401: 'Unauthorized',
-		403: 'Forbidden',
-		404: 'Page Not Found',
-		500: 'Server Error',
-		502: 'Bad Gateway',
-		503: 'Service Unavailable'
+		400: "Bad Request",
+		401: "Unauthorized",
+		403: "Forbidden",
+		404: "Page Not Found",
+		500: "Server Error",
+		502: "Bad Gateway",
+		503: "Service Unavailable",
 	};
 
 	function getStatusTitle(code: number): string {
-		return statusMessage[code] || 'Error';
+		return statusMessage[code] || "Error";
 	}
 
 	function handleRefresh() {
@@ -46,7 +46,7 @@
 		<h2 class="mb-4 text-xl font-medium text-slate-700">{getStatusTitle(status)}</h2>
 
 		<p class="mb-8 text-slate-600">
-			{message || 'An unexpected error occurred. Please try again.'}
+			{message || "An unexpected error occurred. Please try again."}
 		</p>
 
 		<div class="flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -63,9 +63,7 @@
 		</div>
 
 		{#if status >= 500}
-			<p class="mt-6 text-sm text-slate-500">
-				If this problem persists, please contact support.
-			</p>
+			<p class="mt-6 text-sm text-slate-500">If this problem persists, please contact support.</p>
 		{/if}
 	</div>
 </div>

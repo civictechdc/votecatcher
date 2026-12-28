@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { page } from '$app/state';
-	import { jobs } from '#lib/stores/jobs.ts';
-	import { campaigns } from '#lib/stores/campaigns.ts';
-	import { Button, LoadingSpinner, ErrorDisplay } from '#lib/components/ui/index.ts';
-	import { onMount } from 'svelte';
-	import type { PageProps } from './$types';
-	import type { JobResponse } from '#lib/api/generated/index.ts';
+	import { page } from "$app/state";
+	import { jobs } from "#lib/stores/jobs.ts";
+	import { campaigns } from "#lib/stores/campaigns.ts";
+	import { Button, LoadingSpinner, ErrorDisplay } from "#lib/components/ui/index.ts";
+	import { onMount } from "svelte";
+	import type { PageProps } from "./$types";
+	import type { JobResponse } from "#lib/api/generated/index.ts";
 
 	let { data }: PageProps = $props();
 
@@ -85,69 +85,75 @@
 
 	function getStatusLabel(status: string): string {
 		const labels: Record<string, string> = {
-			NOT_STARTED: 'Not Started',
-			OCR_PENDING: 'OCR Pending',
-			OCR_STARTED: 'OCR In Progress',
-			OCR_COMPLETED: 'OCR Completed',
-			MATCHING_PENDING: 'Matching Pending',
-			MATCHING: 'Matching In Progress',
-			MATCHING_COMPLETED: 'Completed',
-			CANCELLED: 'Cancelled',
-			OCR_FAILED: 'OCR Failed',
-			OCR_TIMEOUT: 'OCR Timeout',
-			MATCHING_ERROR: 'Matching Error'
+			NOT_STARTED: "Not Started",
+			OCR_PENDING: "OCR Pending",
+			OCR_STARTED: "OCR In Progress",
+			OCR_COMPLETED: "OCR Completed",
+			MATCHING_PENDING: "Matching Pending",
+			MATCHING: "Matching In Progress",
+			MATCHING_COMPLETED: "Completed",
+			CANCELLED: "Cancelled",
+			OCR_FAILED: "OCR Failed",
+			OCR_TIMEOUT: "OCR Timeout",
+			MATCHING_ERROR: "Matching Error",
 		};
 		return labels[status] || status;
 	}
 
-	function getStatusPhase(status: string): 'pending' | 'ocr' | 'matching' | 'completed' | 'error' | 'cancelled' {
-		if (status === 'CANCELLED') return 'cancelled';
-		if (['OCR_FAILED', 'OCR_TIMEOUT', 'MATCHING_ERROR'].includes(status)) return 'error';
-		if (status === 'MATCHING_COMPLETED') return 'completed';
-		if (['MATCHING', 'MATCHING_PENDING'].includes(status)) return 'matching';
-		if (['OCR_STARTED', 'OCR_PENDING', 'OCR_COMPLETED'].includes(status)) return 'ocr';
-		return 'pending';
+	function getStatusPhase(
+		status: string,
+	): "pending" | "ocr" | "matching" | "completed" | "error" | "cancelled" {
+		if (status === "CANCELLED") return "cancelled";
+		if (["OCR_FAILED", "OCR_TIMEOUT", "MATCHING_ERROR"].includes(status)) return "error";
+		if (status === "MATCHING_COMPLETED") return "completed";
+		if (["MATCHING", "MATCHING_PENDING"].includes(status)) return "matching";
+		if (["OCR_STARTED", "OCR_PENDING", "OCR_COMPLETED"].includes(status)) return "ocr";
+		return "pending";
 	}
 
 	const statusSteps = [
-		{ key: 'pending', label: 'Pending' },
-		{ key: 'ocr', label: 'OCR Processing' },
-		{ key: 'matching', label: 'Matching' },
-		{ key: 'completed', label: 'Completed' }
+		{ key: "pending", label: "Pending" },
+		{ key: "ocr", label: "OCR Processing" },
+		{ key: "matching", label: "Matching" },
+		{ key: "completed", label: "Completed" },
 	] as const;
 
-	function getStepStyle(stepKey: string, jobStatus: string): { bgClass: string; textClass: string } {
+	function getStepStyle(
+		stepKey: string,
+		jobStatus: string,
+	): { bgClass: string; textClass: string } {
 		const currentPhase = getStatusPhase(jobStatus);
 		const stepIndex = statusSteps.findIndex((s) => s.key === currentPhase);
 		const stepOrder = statusSteps.findIndex((s) => s.key === stepKey);
 		const isActive = stepKey === currentPhase;
-		const isCompleted = stepIndex > stepOrder || currentPhase === 'completed' && stepKey !== 'completed';
-		const isError = currentPhase === 'error' && isActive;
-		const isCancelled = currentPhase === 'cancelled';
+		const isCompleted =
+			stepIndex > stepOrder || (currentPhase === "completed" && stepKey !== "completed");
+		const isError = currentPhase === "error" && isActive;
+		const isCancelled = currentPhase === "cancelled";
 
-		if (isError) return { bgClass: 'bg-red-500', textClass: 'text-red-600 font-medium' };
-		if (isCancelled) return { bgClass: 'bg-slate-300', textClass: 'text-slate-500' };
-		if (isCompleted) return { bgClass: 'bg-green-500', textClass: 'text-slate-500' };
-		if (isActive) return { bgClass: 'bg-blue-500', textClass: 'text-blue-600 font-medium' };
-		return { bgClass: 'bg-slate-200', textClass: 'text-slate-500' };
+		if (isError) return { bgClass: "bg-red-500", textClass: "text-red-600 font-medium" };
+		if (isCancelled) return { bgClass: "bg-slate-300", textClass: "text-slate-500" };
+		if (isCompleted) return { bgClass: "bg-green-500", textClass: "text-slate-500" };
+		if (isActive) return { bgClass: "bg-blue-500", textClass: "text-blue-600 font-medium" };
+		return { bgClass: "bg-slate-200", textClass: "text-slate-500" };
 	}
 
 	function isActiveStatus(status: string): boolean {
-		return ['NOT_STARTED', 'OCR_PENDING', 'OCR_STARTED', 'MATCHING_PENDING', 'MATCHING'].includes(
-			status
+		return ["NOT_STARTED", "OCR_PENDING", "OCR_STARTED", "MATCHING_PENDING", "MATCHING"].includes(
+			status,
 		);
 	}
 
 	function formatDate(date: Date | string | null | undefined): string {
-		if (!date) return '-';
-		const d = typeof date === 'string' ? new Date(date) : date;
+		if (!date) return "-";
+		const d = typeof date === "string" ? new Date(date) : date;
 		return d.toLocaleString();
 	}
 
 	function formatDuration(startedAt: Date | string | null, endedAt: Date | string | null): string {
-		if (!startedAt || !endedAt) return '-';
-		const start = typeof startedAt === 'string' ? new Date(startedAt) : startedAt;
-		const end = typeof endedAt === 'string' ? new Date(endedAt) : endedAt;
+		if (!startedAt || !endedAt) return "-";
+		const start = typeof startedAt === "string" ? new Date(startedAt) : startedAt;
+		const end = typeof endedAt === "string" ? new Date(endedAt) : endedAt;
 		const diffMs = end.getTime() - start.getTime();
 		if (diffMs < 1000) return `${diffMs}ms`;
 		const diffSeconds = Math.floor(diffMs / 1000);
@@ -168,14 +174,22 @@
 	}
 
 	function isTerminalStatus(status: string): boolean {
-		return ['MATCHING_COMPLETED', 'CANCELLED', 'OCR_FAILED', 'OCR_TIMEOUT', 'MATCHING_ERROR'].includes(status);
+		return [
+			"MATCHING_COMPLETED",
+			"CANCELLED",
+			"OCR_FAILED",
+			"OCR_TIMEOUT",
+			"MATCHING_ERROR",
+		].includes(status);
 	}
 
 	const campaign = $derived($campaigns.campaigns.find((c) => String(c.id) === String(campaignId)));
 </script>
 
 <svelte:head>
-	<title>Job #{jobId} — {campaign?.uniqueName || campaign?.title || 'Campaign'} — Votecatcher</title>
+	<title>
+		Job #{jobId} — {campaign?.uniqueName || campaign?.title || "Campaign"} — Votecatcher
+	</title>
 	<meta name="description" content="Job status and progress details." />
 </svelte:head>
 
@@ -189,7 +203,7 @@
 			<span class="text-slate-900">Job #{jobId}</span>
 		</nav>
 		<h1 class="text-3xl font-bold text-slate-900">Job Status</h1>
-		<p class="mt-1 text-slate-600">{campaign?.uniqueName || campaign?.title || 'Campaign'}</p>
+		<p class="mt-1 text-slate-600">{campaign?.uniqueName || campaign?.title || "Campaign"}</p>
 	</div>
 
 	{#if $jobs.error}
@@ -267,7 +281,11 @@
 							</dd>
 						</div>
 					{/if}
-					{#if isTerminalStatus($jobs.currentJob.status) && $jobs.currentJob.startedAt && $jobs.currentJob.endedAt}
+					{#if
+						isTerminalStatus($jobs.currentJob.status) &&
+						$jobs.currentJob.startedAt &&
+						$jobs.currentJob.endedAt
+					}
 						<div>
 							<dt class="text-sm font-medium text-slate-600">Duration</dt>
 							<dd class="mt-1 text-sm text-slate-900">
@@ -287,7 +305,10 @@
 							<dd class="mt-1 text-sm text-slate-900">{$jobs.currentJob.providerModel}</dd>
 						</div>
 					{/if}
-					{#if $jobs.currentJob.status === 'MATCHING_COMPLETED' && ($jobs.currentJob.cachedOcrCount != null || $jobs.currentJob.newOcrCount != null)}
+					{#if
+						$jobs.currentJob.status === "MATCHING_COMPLETED" &&
+						($jobs.currentJob.cachedOcrCount != null || $jobs.currentJob.newOcrCount != null)
+					}
 						<div>
 							<dt class="text-sm font-medium text-slate-600">OCR Processing</dt>
 							<dd class="mt-1 text-sm">
@@ -301,7 +322,9 @@
 									<span class="text-amber-700">{$jobs.currentJob.cachedOcrCount} cached</span>
 								{/if}
 								{#if $jobs.currentJob.forceReprocess}
-									<span class="ml-2 px-1.5 py-0.5 text-xs bg-blue-100 text-blue-700 rounded">re-processed</span>
+									<span class="ml-2 px-1.5 py-0.5 text-xs bg-blue-100 text-blue-700 rounded">
+										re-processed
+									</span>
 								{/if}
 							</dd>
 						</div>

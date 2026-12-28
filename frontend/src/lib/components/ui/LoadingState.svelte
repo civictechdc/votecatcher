@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-	import LoadingSpinner from './LoadingSpinner.svelte';
-	import ErrorDisplay from './ErrorDisplay.svelte';
+	import type { Snippet } from "svelte";
+	import LoadingSpinner from "./LoadingSpinner.svelte";
+	import ErrorDisplay from "./ErrorDisplay.svelte";
 
 	interface Props {
 		loading?: boolean;
@@ -9,11 +9,7 @@
 		children?: Snippet;
 	}
 
-	let {
-		loading = false,
-		error = null,
-		children
-	}: Props = $props();
+	let { loading = false, error = null, children }: Props = $props();
 </script>
 
 {#if error}
