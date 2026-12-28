@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { campaigns } from '#lib/stores/campaigns.ts';
-	import { Button, LoadingState } from '#lib/components/ui/index.ts';
+	import { onMount } from "svelte";
+	import { campaigns } from "#lib/stores/campaigns.ts";
+	import { Button, LoadingState } from "#lib/components/ui/index.ts";
 
 	onMount(() => {
 		campaigns.fetchAll();
@@ -10,7 +10,10 @@
 
 <svelte:head>
 	<title>Dashboard — Votecatcher</title>
-	<meta name="description" content="Votecatcher campaign signature verification dashboard. View campaigns, jobs, and matching results." />
+	<meta
+		name="description"
+		content="Votecatcher campaign signature verification dashboard. View campaigns, jobs, and matching results."
+	/>
 </svelte:head>
 
 {#if $campaigns.loading}
@@ -46,10 +49,10 @@
 		<div class="rounded-lg border border-slate-200 bg-white p-6">
 			<h2 class="text-lg font-semibold text-slate-900">Quick Actions</h2>
 			<div class="mt-4 flex gap-4">
-				<Button variant="primary" onclick={() => window.location.href = '/workspace/campaigns'}>
+				<Button variant="primary" onclick={() => (window.location.href = "/workspace/campaigns")}>
 					Create Campaign
 				</Button>
-				<Button variant="secondary" onclick={() => window.location.href = '/workspace/jobs'}>
+				<Button variant="secondary" onclick={() => (window.location.href = "/workspace/jobs")}>
 					View Jobs
 				</Button>
 			</div>

@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { featureFlags } from '#lib/config/featureFlags.ts';
-	import { IS_DEV } from '#lib/utils/mode.ts';
+	import { featureFlags } from "#lib/config/featureFlags.ts";
+	import { IS_DEV } from "#lib/utils/mode.ts";
 
 	// Self-gates: renders nothing outside developer mode, even if a page
 	// mounts this component without its own gate (defense in depth).
 
 	let open = $state(false);
-	let newFlag = $state('');
+	let newFlag = $state("");
 	let flags = $state(featureFlags.list());
 
 	function toggle(f: string) {
@@ -18,7 +18,7 @@
 		const key = newFlag.trim();
 		if (!key) return;
 		featureFlags.toggleLocal(key);
-		newFlag = '';
+		newFlag = "";
 		flags = featureFlags.list();
 	}
 </script>
@@ -71,7 +71,7 @@
 						aria-label="New flag name"
 						bind:value={newFlag}
 						onkeydown={(e) => {
-							if (e.key === 'Enter') addFlag();
+							if (e.key === "Enter") addFlag();
 						}}
 					/>
 					<button
@@ -84,8 +84,8 @@
 				</div>
 
 				<div class="mt-2 text-xs text-gray-600">
-					Flags persist to localStorage under <code>vc:flags</code>. Toggle <b>mockApi</b> to
-					enable MSW.
+					Flags persist to localStorage under <code>vc:flags</code>. Toggle <b>mockApi</b> to enable
+					MSW.
 				</div>
 			</div>
 		</div>

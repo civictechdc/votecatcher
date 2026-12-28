@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { cn } from '#lib/utils/cn.ts';
-	import { featureFlags, hasOverrides } from '#lib/stores/featureFlags.ts';
+	import { cn } from "#lib/utils/cn.ts";
+	import { featureFlags, hasOverrides } from "#lib/stores/featureFlags.ts";
 
 	interface Props {
 		class?: string;
@@ -9,13 +9,13 @@
 	let { class: className }: Props = $props();
 
 	const flagDescriptions: Record<string, string> = {
-		simulationMode: 'Use mock data instead of real OCR/matching',
-		betaFeatures: 'Enable experimental features',
-		debugMode: 'Show additional debug information',
+		simulationMode: "Use mock data instead of real OCR/matching",
+		betaFeatures: "Enable experimental features",
+		debugMode: "Show additional debug information",
 	};
 </script>
 
-<div class={cn('rounded-lg border bg-card p-4', className)}>
+<div class={cn("rounded-lg border bg-card p-4", className)}>
 	<div class="flex items-center justify-between mb-4">
 		<h3 class="text-lg font-semibold">Feature Flags</h3>
 		{#if $hasOverrides}
@@ -43,7 +43,7 @@
 						<span class="font-medium">{flag}</span>
 					</label>
 					<p class="text-sm text-muted-foreground ml-6">
-						{flagDescriptions[flag] || 'No description available'}
+						{flagDescriptions[flag] || "No description available"}
 					</p>
 				</div>
 

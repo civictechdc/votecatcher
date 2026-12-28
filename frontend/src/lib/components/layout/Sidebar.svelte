@@ -1,20 +1,20 @@
 <script lang="ts">
-	import { page } from '$app/state';
-	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
-	import { campaigns } from '#lib/stores/campaigns.ts';
-	import { getLogoDestination } from '#lib/utils/mode.ts';
-	import SidebarNavItem from './SidebarNavItem.svelte';
-	import Menu from 'lucide-svelte/icons/menu';
-	import X from 'lucide-svelte/icons/x';
-	import ChevronDown from 'lucide-svelte/icons/chevron-down';
+	import { page } from "$app/state";
+	import { onMount } from "svelte";
+	import { goto } from "$app/navigation";
+	import { campaigns } from "#lib/stores/campaigns.ts";
+	import { getLogoDestination } from "#lib/utils/mode.ts";
+	import SidebarNavItem from "./SidebarNavItem.svelte";
+	import Menu from "lucide-svelte/icons/menu";
+	import X from "lucide-svelte/icons/x";
+	import ChevronDown from "lucide-svelte/icons/chevron-down";
 
 	let isOpen = $state(false);
 	let showCampaignSwitcher = $state(false);
 
 	const navItems = [
-		{ href: '/workspace/campaigns', label: 'Campaigns', icon: 'folder' as const },
-		{ href: '/workspace/settings', label: 'Settings', icon: 'settings' as const }
+		{ href: "/workspace/campaigns", label: "Campaigns", icon: "folder" as const },
+		{ href: "/workspace/settings", label: "Settings", icon: "settings" as const },
 	];
 
 	function toggleMenu() {
@@ -57,7 +57,7 @@
 	class={`
 		fixed left-0 top-0 z-40 h-full w-64 transform bg-white border-r border-slate-200
 		transition-transform duration-200 ease-in-out
-		${isOpen ? 'translate-x-0' : '-translate-x-full'}
+		${isOpen ? "translate-x-0" : "-translate-x-full"}
 		md:translate-x-0 md:static md:z-0
 	`}
 >
@@ -86,7 +86,7 @@
 										onclick={() => campaign.id && navigateToCampaign(campaign.id)}
 										class="w-full px-3 py-2 text-left text-sm hover:bg-slate-100"
 									>
-										{campaign.uniqueName || campaign.title || 'Untitled'}
+										{campaign.uniqueName || campaign.title || "Untitled"}
 									</button>
 								</li>
 							{/each}

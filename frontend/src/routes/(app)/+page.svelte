@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { ArrowRight, Users, Shield, Flag } from 'lucide-svelte';
-	import { getCTADestination } from '#lib/utils/mode.ts';
+	import { ArrowRight, Users, Shield, Flag } from "lucide-svelte";
+	import { getCTADestination } from "#lib/utils/mode.ts";
 
 	const homeLink = $derived(getCTADestination());
 </script>
@@ -19,9 +19,7 @@
 			<p class="mx-auto mb-8 max-w-2xl text-lg text-slate-600">
 				Automate ballot signature recognition and validation. Put powerful organizing tools in the
 				hands of grassroots campaigns.
-				<span class="font-semibold text-blue-700">
-					Democracy should be accessible to everyone.</span
-				>
+				<span class="font-semibold text-blue-700">Democracy should be accessible to everyone.</span>
 			</p>
 
 			<div class="mb-16 flex flex-col justify-center gap-4 sm:flex-row">

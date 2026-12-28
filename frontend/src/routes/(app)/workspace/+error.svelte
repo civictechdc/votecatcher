@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button } from '#lib/components/ui/index.ts';
-	import { AlertTriangle, RefreshCw, ArrowLeft } from 'lucide-svelte';
+	import { Button } from "#lib/components/ui/index.ts";
+	import { AlertTriangle, RefreshCw, ArrowLeft } from "lucide-svelte";
 
 	// Same Kit 3 derivation as the root boundary: an `HttpError` carries
 	// `status`/`body.message`, a runtime `Error` only `message`. Unknown ids
@@ -33,7 +33,7 @@
 
 		<h1 class="mb-2 text-4xl font-bold text-slate-900">{status}</h1>
 		<p class="mb-6 text-slate-600">
-			{message || 'Something went wrong in your workspace.'}
+			{message || "Something went wrong in your workspace."}
 		</p>
 
 		<div class="flex flex-col gap-3 sm:flex-row sm:justify-center">
