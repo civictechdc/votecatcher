@@ -94,3 +94,16 @@ markers = [
 
 [tool.ruff]
 exclude = ["notebooks", "cross_referencing_tests"]
+
+[tool.uv.audit]
+# GHSA-rr9w-vmjp-9cg9 (pillow): ImageMath integer division/modulo can raise a
+# hardware exception (INT32_MIN / -1). GitHub advisory database: Moderate,
+# CVE-2026-137940 (Pillow's own advisory: Low). Ignored only while no fix is
+# available: as of 2026-12-28 PyPI's latest pillow is 13.0.0, upstream names
+# 13.1.0 as patched but has not released it, and the record uv audit reads
+# lists no fix. pillow is a direct dependency loaded at runtime via pdf2image;
+# nothing in this repo calls PIL.ImageMath, nor do pdf2image 1.17.0 and
+# matplotlib 3.10.9, the only third-party packages in uv.lock depending on it.
+# Single source for the PR gate, the triage job and `just security-scan-backend`;
+# once a fix is listed the advisory is reported again — bump uv.lock then.
+ignore-until-fixed = ["GHSA-rr9w-vmjp-9cg9"]

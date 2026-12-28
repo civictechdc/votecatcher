@@ -598,7 +598,7 @@ jobs:
                   owner: context.repo.owner,
                   repo: context.repo.repo,
                   issue_number: existing.data[0].number,
-                  body: `Re-audit clean on ${date} (ignores unchanged).\n[View run](${runUrl})`
+                  body: `Re-audit clean on ${date} (under the current ignore lists).\n[View run](${runUrl})`
                 });
                 await github.rest.issues.update({
                   owner: context.repo.owner,
@@ -607,7 +607,7 @@ jobs:
                   state: 'closed',
                   state_reason: 'completed'
                 });
-                core.info('Advisories resolved — closed the open triage issue.');
+                core.info('Audits clean under the current ignore lists — closed the open triage issue.');
               } else {
                 core.info('No advisories found; nothing to file.');
               }
