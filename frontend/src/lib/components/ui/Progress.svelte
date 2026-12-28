@@ -7,6 +7,4 @@
 <div aria-hidden="true" class="progress-track" style="height: 12px;">
 	<div class="progress-fill" style="width: {value}%"></div>
 </div>
-<div class="small text-muted" aria-live="polite" aria-atomic="true">
-	Progress: {ariaNow}%
-</div>
+<div class="small text-muted" aria-live="polite" aria-atomic="true">Progress: {ariaNow}%</div>

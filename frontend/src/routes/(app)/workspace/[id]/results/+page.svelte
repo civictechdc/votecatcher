@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { page } from '$app/state';
+	import { onMount } from "svelte";
+	import { page } from "$app/state";
 
 	import {
 		campaignResults,
@@ -12,15 +12,15 @@
 		escapeHtml,
 		getConfidenceBadgeClass,
 		getScanPageUrl,
-		type CampaignResultResponse
-	} from '#lib/stores/campaign-results.ts';
+		type CampaignResultResponse,
+	} from "#lib/stores/campaign-results.ts";
 
-	import { campaigns } from '#lib/stores/campaigns.ts';
-	import { Table, LoadingState, Button, ErrorDisplay } from '#lib/components/ui/index.ts';
-	import CropLightbox from '#lib/components/results/CropLightbox.svelte';
-	import type { SortConfig } from '#lib/components/ui/Table.svelte';
+	import { campaigns } from "#lib/stores/campaigns.ts";
+	import { Table, LoadingState, Button, ErrorDisplay } from "#lib/components/ui/index.ts";
+	import CropLightbox from "#lib/components/results/CropLightbox.svelte";
+	import type { SortConfig } from "#lib/components/ui/Table.svelte";
 
-	let campaignId = $derived(page.params.id ?? '');
+	let campaignId = $derived(page.params.id ?? "");
 	let sortConfig = $state<SortConfig | null>(null);
 	let expandedRowId = $state<number | null>(null);
 	let lightboxUrl = $state<string | null>(null);
@@ -30,13 +30,13 @@
 	let sourcePageErrors = $state<Record<number, string>>({});
 
 	const columns = [
-		{ key: 'thumbnail', label: 'Crop', sortable: false },
-		{ key: 'confidence', label: 'Confidence', sortable: true },
-		{ key: 'extracted_name', label: 'Extracted Name', sortable: true },
-		{ key: 'matched_name', label: 'Matched Name', sortable: true },
-		{ key: 'extracted_address', label: 'Extracted Address', sortable: true },
-		{ key: 'matched_address', label: 'Matched Address', sortable: true },
-		{ key: 'score', label: 'Score', sortable: true }
+		{ key: "thumbnail", label: "Crop", sortable: false },
+		{ key: "confidence", label: "Confidence", sortable: true },
+		{ key: "extracted_name", label: "Extracted Name", sortable: true },
+		{ key: "matched_name", label: "Matched Name", sortable: true },
+		{ key: "extracted_address", label: "Extracted Address", sortable: true },
+		{ key: "matched_address", label: "Matched Address", sortable: true },
+		{ key: "score", label: "Score", sortable: true },
 	];
 
 	onMount(() => {
@@ -55,12 +55,14 @@
 				thumbnail: renderThumbnailCell(result.thumbnailUrl, getCropClip(result)),
 				confidence: topPrediction?.confidence
 					? `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${getConfidenceBadgeClass(topPrediction.confidence)}">${topPrediction.confidence}</span>`
-					: '-',
-				extracted_name: escapeHtml(result.extractedName || '-'),
-				extracted_address: escapeHtml(result.extractedAddress || '-'),
-				matched_name: escapeHtml(topPrediction?.voterName || '-'),
-				matched_address: escapeHtml(topPrediction?.voterAddress || '-'),
-				score: topPrediction?.similarityScore ? `${(topPrediction.similarityScore * 100).toFixed(1)}%` : '-'
+					: "-",
+				extracted_name: escapeHtml(result.extractedName || "-"),
+				extracted_address: escapeHtml(result.extractedAddress || "-"),
+				matched_name: escapeHtml(topPrediction?.voterName || "-"),
+				matched_address: escapeHtml(topPrediction?.voterAddress || "-"),
+				score: topPrediction?.similarityScore
+					? `${(topPrediction.similarityScore * 100).toFixed(1)}%`
+					: "-",
 			};
 		});
 	}
@@ -85,7 +87,10 @@
 		if (cursorHistory.length === 0) return;
 		const prevCursor = cursorHistory.pop()!;
 		cursorHistory = [...cursorHistory];
-		campaignResults.fetchResults(campaignId, { cursor: prevCursor, pageSize: $campaignResults.pageSize });
+		campaignResults.fetchResults(campaignId, {
+			cursor: prevCursor,
+			pageSize: $campaignResults.pageSize,
+		});
 	}
 
 	function handleNext() {
@@ -93,7 +98,10 @@
 			if ($campaignResults.cursor !== null) {
 				cursorHistory = [...cursorHistory, $campaignResults.cursor];
 			}
-			campaignResults.fetchResults(campaignId, { cursor: $campaignResults.nextCursor, pageSize: $campaignResults.pageSize });
+			campaignResults.fetchResults(campaignId, {
+				cursor: $campaignResults.nextCursor,
+				pageSize: $campaignResults.pageSize,
+			});
 		}
 	}
 
@@ -120,7 +128,9 @@
 		return `top: ${coords.top * 100}%; height: ${(coords.bottom - coords.top) * 100}%;`;
 	}
 
-	function getHighlightCoords(result: CampaignResultResponse): { top: number; bottom: number } | null {
+	function getHighlightCoords(
+		result: CampaignResultResponse,
+	): { top: number; bottom: number } | null {
 		return result.entryCoordinates ?? result.cropCoordinates ?? null;
 	}
 
@@ -138,7 +148,7 @@
 </script>
 
 <svelte:head>
-	<title>Results — {campaign?.uniqueName || campaign?.title || 'Campaign'} — Votecatcher</title>
+	<title>Results — {campaign?.uniqueName || campaign?.title || "Campaign"} — Votecatcher</title>
 	<meta name="description" content="View signature matching results for this campaign." />
 </svelte:head>
 
@@ -146,7 +156,7 @@
 	<div class="flex items-center justify-between">
 		<div>
 			<h1 class="text-3xl font-bold text-slate-900">Results</h1>
-			<p class="mt-1 text-slate-600">{campaign?.uniqueName || campaign?.title || 'Campaign'}</p>
+			<p class="mt-1 text-slate-600">{campaign?.uniqueName || campaign?.title || "Campaign"}</p>
 		</div>
 	</div>
 
@@ -164,54 +174,71 @@
 			<div class="overflow-x-auto rounded-lg border border-slate-200">
 				<div class="min-w-max">
 					<Table
-						columns={columns}
+						{columns}
 						rows={getTableRows(sortedResults)}
 						sortable={true}
-						sortConfig={sortConfig}
-						onSortChange={(config) => sortConfig = config}
+						{sortConfig}
+						onSortChange={(config) => (sortConfig = config)}
 						onRowClick={handleRowClick}
-						expandedRowId={expandedRowId}
+						{expandedRowId}
 						emptyMessage="No results to display"
 					>
 						{#snippet expandedRowContent(row)}
-							{@const result = getExpandedResult(row['id'] as string | number)}
+							{@const result = getExpandedResult(row["id"] as string | number)}
 							{#if result}
 								<div class="flex gap-6">
-								{#if result.thumbnailUrl}
-								<div class="shrink-0" role="button" tabindex="0" aria-label="Open full-size crop image" onclick={(e) => {
-									const target = e.target as HTMLElement;
-									const url = target.getAttribute('data-crop-url') || target.closest('[data-crop-url]')?.getAttribute('data-crop-url');
-									if (url) {
-										lightboxClip = getCropClip(result);
-										handleCropClick(url, e);
-									}
-								}}
-								onkeydown={(e) => {
-									if (e.key === 'Enter' || e.key === ' ') {
-										e.preventDefault();
-										const target = e.target as HTMLElement;
-										const url = target.getAttribute('data-crop-url') || target.closest('[data-crop-url]')?.getAttribute('data-crop-url');
-										if (url) {
-											lightboxClip = getCropClip(result);
-											lightboxUrl = url;
-										}
-									}
-								}}>
-										{@html renderExpandedCropImage(result.thumbnailUrl, getCropClip(result))}
-									</div>
-								{/if}
+									{#if result.thumbnailUrl}
+										<div
+											class="shrink-0"
+											role="button"
+											tabindex="0"
+											aria-label="Open full-size crop image"
+											onclick={(e) => {
+												const target = e.target as HTMLElement;
+												const url =
+													target.getAttribute("data-crop-url") ||
+													target.closest("[data-crop-url]")?.getAttribute("data-crop-url");
+												if (url) {
+													lightboxClip = getCropClip(result);
+													handleCropClick(url, e);
+												}
+											}}
+											onkeydown={(e) => {
+												if (e.key === "Enter" || e.key === " ") {
+													e.preventDefault();
+													const target = e.target as HTMLElement;
+													const url =
+														target.getAttribute("data-crop-url") ||
+														target.closest("[data-crop-url]")?.getAttribute("data-crop-url");
+													if (url) {
+														lightboxClip = getCropClip(result);
+														lightboxUrl = url;
+													}
+												}
+											}}
+										>
+											{@html renderExpandedCropImage(result.thumbnailUrl, getCropClip(result))}
+										</div>
+									{/if}
 									<div class="flex-1 min-w-0">
 										<h4 class="text-sm font-semibold text-slate-700 mb-2">Predictions</h4>
 										{@html renderPredictionsTable(result.predictions)}
 									</div>
 								</div>
-								{#if (result.entryCoordinates ?? result.cropCoordinates) && result.scanId && result.pageNumber}
+								{#if
+									(result.entryCoordinates ?? result.cropCoordinates) &&
+									result.scanId &&
+									result.pageNumber
+								}
 									<button
 										class="mt-3 text-xs text-blue-600 hover:text-blue-800 flex items-center justify-center gap-1 py-1.5 px-3 hover:bg-blue-50 rounded transition-colors"
 										onclick={() => toggleSourcePanel(result.ocrResultId)}
 									>
 										<svg
-											class="w-3.5 h-3.5 transition-transform {sourcePanelOpen === result.ocrResultId ? 'rotate-180' : ''}"
+											class="w-3.5 h-3.5 transition-transform {sourcePanelOpen ===
+											result.ocrResultId
+												? 'rotate-180'
+												: ''}"
 											fill="none"
 											stroke="currentColor"
 											viewBox="0 0 24 24"
@@ -224,15 +251,23 @@
 											></path>
 										</svg>
 
-										{sourcePanelOpen === result.ocrResultId ? 'Hide source page' : 'Show on source page'}
+										{sourcePanelOpen === result.ocrResultId
+											? "Hide source page"
+											: "Show on source page"}
 									</button>
-									<div class="source-panel {sourcePanelOpen === result.ocrResultId ? 'expanded' : ''}" >
+									<div
+										class="source-panel {sourcePanelOpen === result.ocrResultId ? 'expanded' : ''}"
+									>
 										{#if sourcePanelOpen === result.ocrResultId}
 											<div class="mt-4 pt-4 border-t border-slate-200">
 												<div class="flex items-center justify-between mb-3">
 													<div>
-														<h4 class="text-xs font-semibold text-slate-500 uppercase">Source Page</h4>
-														<p class="text-xs text-slate-400">{result.documentName || 'Document'} · Page {result.pageNumber}</p>
+														<h4 class="text-xs font-semibold text-slate-500 uppercase">
+															Source Page
+														</h4>
+														<p class="text-xs text-slate-400">
+															{result.documentName || "Document"} · Page {result.pageNumber}
+														</p>
 													</div>
 
 													<button
@@ -259,20 +294,40 @@
 												<div class="bg-slate-50 rounded-lg p-4 flex items-center justify-center">
 													{#if sourcePageErrors[result.ocrResultId]}
 														<div class="text-center py-8">
-															<p class="text-sm text-red-500">{sourcePageErrors[result.ocrResultId]}</p>
-															<p class="text-xs text-slate-400 mt-1">The source PDF may not be available</p>
+															<p class="text-sm text-red-500">
+																{sourcePageErrors[result.ocrResultId]}
+															</p>
+															<p class="text-xs text-slate-400 mt-1">
+																The source PDF may not be available
+															</p>
 														</div>
 													{:else}
-													<div class="bg-white shadow-md rounded relative inline-block cursor-pointer" style="max-width: 400px;" onclick={() => { sourceLightboxUrl = getScanPageUrl(result.scanId!, result.pageNumber!); }}>
+														<div
+															class="bg-white shadow-md rounded relative inline-block cursor-pointer"
+															style="max-width: 400px;"
+															onclick={() => {
+																sourceLightboxUrl = getScanPageUrl(
+																	result.scanId!,
+																	result.pageNumber!,
+																);
+															}}
+														>
 															<img
 																src={getScanPageUrl(result.scanId!, result.pageNumber!)}
 																alt="Source page {result.pageNumber} of {result.documentName}"
 																class="rounded w-full"
-															onerror={() => { sourcePageErrors = { ...sourcePageErrors, [result.ocrResultId]: 'Failed to load source page image' }; }}
+																onerror={() => {
+																	sourcePageErrors = {
+																		...sourcePageErrors,
+																		[result.ocrResultId]: "Failed to load source page image",
+																	};
+																}}
 															/>
 															<div
 																class="absolute left-0 right-0 pointer-events-none"
-																style="background: rgba(59, 130, 246, 0.15); border-top: 2px solid rgba(59, 130, 246, 0.8); border-bottom: 2px solid rgba(59, 130, 246, 0.8); {getSourcePageStyle(getHighlightCoords(result)!)}"
+																style="background: rgba(59, 130, 246, 0.15); border-top: 2px solid rgba(59, 130, 246, 0.8); border-bottom: 2px solid rgba(59, 130, 246, 0.8); {getSourcePageStyle(
+																	getHighlightCoords(result)!,
+																)}"
 															></div>
 														</div>
 													{/if}
@@ -313,15 +368,17 @@
 
 	<CropLightbox
 		open={lightboxUrl !== null}
-		imageUrl={lightboxUrl ?? ''}
+		imageUrl={lightboxUrl ?? ""}
 		onClose={closeLightbox}
 		clipCoords={lightboxClip}
 	/>
 
 	<CropLightbox
 		open={sourceLightboxUrl !== null}
-		imageUrl={sourceLightboxUrl ?? ''}
-		onClose={() => { sourceLightboxUrl = null; }}
+		imageUrl={sourceLightboxUrl ?? ""}
+		onClose={() => {
+			sourceLightboxUrl = null;
+		}}
 	/>
 </div>
 
@@ -329,7 +386,9 @@
 	.source-panel {
 		max-height: 0;
 		overflow: hidden;
-		transition: max-height 0.4s ease-out, opacity 0.3s ease;
+		transition:
+			max-height 0.4s ease-out,
+			opacity 0.3s ease;
 		opacity: 0;
 	}
 	.source-panel.expanded {

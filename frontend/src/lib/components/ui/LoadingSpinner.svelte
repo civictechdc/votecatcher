@@ -1,28 +1,24 @@
 <script lang="ts">
-	import { cn } from '#lib/utils/cn.ts';
+	import { cn } from "#lib/utils/cn.ts";
 
 	interface Props {
-		size?: 'sm' | 'md' | 'lg';
+		size?: "sm" | "md" | "lg";
 		color?: string;
 		text?: string;
 	}
 
-	let {
-		size = 'md',
-		color = 'text-blue-600',
-		text
-	}: Props = $props();
+	let { size = "md", color = "text-blue-600", text }: Props = $props();
 
 	const sizeClasses: Record<string, string> = {
-		sm: 'h-4 w-4',
-		md: 'h-8 w-8',
-		lg: 'h-12 w-12'
+		sm: "h-4 w-4",
+		md: "h-8 w-8",
+		lg: "h-12 w-12",
 	};
 </script>
 
 <div class="flex flex-col items-center justify-center gap-2">
 	<svg
-		class={cn('animate-spin', color, sizeClasses[size])}
+		class={cn("animate-spin", color, sizeClasses[size])}
 		xmlns="http://www.w3.org/2000/svg"
 		fill="none"
 		viewBox="0 0 24 24"

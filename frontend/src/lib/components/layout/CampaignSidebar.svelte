@@ -1,34 +1,34 @@
 <script lang="ts">
-	import { page } from '$app/state';
-	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
-	import { campaigns } from '#lib/stores/campaigns.ts';
-	import { getLogoDestination } from '#lib/utils/mode.ts';
-	import SidebarNavItem from './SidebarNavItem.svelte';
-	import Menu from 'lucide-svelte/icons/menu';
-	import X from 'lucide-svelte/icons/x';
-	import ChevronDown from 'lucide-svelte/icons/chevron-down';
+	import { page } from "$app/state";
+	import { onMount } from "svelte";
+	import { goto } from "$app/navigation";
+	import { campaigns } from "#lib/stores/campaigns.ts";
+	import { getLogoDestination } from "#lib/utils/mode.ts";
+	import SidebarNavItem from "./SidebarNavItem.svelte";
+	import Menu from "lucide-svelte/icons/menu";
+	import X from "lucide-svelte/icons/x";
+	import ChevronDown from "lucide-svelte/icons/chevron-down";
 
 	interface Props {
 		campaignId: string;
 		campaignName?: string;
 	}
 
-	let { campaignId, campaignName = 'Campaign' }: Props = $props();
+	let { campaignId, campaignName = "Campaign" }: Props = $props();
 
 	let isOpen = $state(false);
 	let showCampaignSwitcher = $state(false);
 
 	const navItems = $derived([
-		{ href: `/workspace/${campaignId}`, label: 'Dashboard', icon: 'home' as const },
-		{ href: `/workspace/${campaignId}/upload`, label: 'Upload', icon: 'upload' as const },
-		{ href: `/workspace/${campaignId}/jobs`, label: 'Jobs', icon: 'activity' as const },
-		{ href: `/workspace/${campaignId}/results`, label: 'Results', icon: 'check-circle' as const }
+		{ href: `/workspace/${campaignId}`, label: "Dashboard", icon: "home" as const },
+		{ href: `/workspace/${campaignId}/upload`, label: "Upload", icon: "upload" as const },
+		{ href: `/workspace/${campaignId}/jobs`, label: "Jobs", icon: "activity" as const },
+		{ href: `/workspace/${campaignId}/results`, label: "Results", icon: "check-circle" as const },
 	]);
 
 	const globalNavItems = [
-		{ href: '/workspace/campaigns', label: 'All Campaigns', icon: 'folder' as const },
-		{ href: '/workspace/settings', label: 'Settings', icon: 'settings' as const }
+		{ href: "/workspace/campaigns", label: "All Campaigns", icon: "folder" as const },
+		{ href: "/workspace/settings", label: "Settings", icon: "settings" as const },
 	];
 
 	function toggleMenu() {
@@ -45,7 +45,7 @@
 
 	function switchCampaign(newId: string) {
 		const currentPath = page.url.pathname;
-		const currentSegment = currentPath.replace(/^\/workspace\/[^/]+/, '');
+		const currentSegment = currentPath.replace(/^\/workspace\/[^/]+/, "");
 		goto(`/workspace/${newId}${currentSegment}`);
 		showCampaignSwitcher = false;
 	}
@@ -71,7 +71,7 @@
 	class={`
 		fixed left-0 top-0 z-40 h-full w-64 transform bg-white border-r border-slate-200
 		transition-transform duration-200 ease-in-out
-		${isOpen ? 'translate-x-0' : '-translate-x-full'}
+		${isOpen ? "translate-x-0" : "-translate-x-full"}
 		md:translate-x-0 md:static md:z-0
 	`}
 >
@@ -88,7 +88,7 @@
 					aria-expanded={showCampaignSwitcher}
 				>
 					{#if $campaigns.loading}
-                        <span class="animate-pulse bg-slate-200 rounded h-4 w-24 inline-block"></span>
+						<span class="animate-pulse bg-slate-200 rounded h-4 w-24 inline-block"></span>
 					{:else}
 						<span class="truncate">{campaignName}</span>
 					{/if}
@@ -104,7 +104,7 @@
 										onclick={() => campaign.id && switchCampaign(campaign.id)}
 										class="w-full px-3 py-2 text-left text-sm hover:bg-slate-100"
 									>
-										{campaign.uniqueName || campaign.title || 'Untitled'}
+										{campaign.uniqueName || campaign.title || "Untitled"}
 									</button>
 								</li>
 							{/if}

@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { afterNavigate, goto } from '$app/navigation';
-	import { page } from '$app/state';
-	import { campaigns } from '#lib/stores/campaigns.ts';
-	import { jobs } from '#lib/stores/jobs.ts';
-	import { Button, LoadingState } from '#lib/components/ui/index.ts';
-	import { ConfidenceDonut, ProgressStepper } from '#lib/components/dashboard/index.ts';
-	import { API_BASE_URL } from '#lib/api/base-url.ts';
-	import type { VoterListStatus } from '#lib/api/generated/models/VoterListStatus.ts';
-	import type { PetitionsStatus } from '#lib/api/generated/models/PetitionsStatus.ts';
+	import { onMount } from "svelte";
+	import { afterNavigate, goto } from "$app/navigation";
+	import { page } from "$app/state";
+	import { campaigns } from "#lib/stores/campaigns.ts";
+	import { jobs } from "#lib/stores/jobs.ts";
+	import { Button, LoadingState } from "#lib/components/ui/index.ts";
+	import { ConfidenceDonut, ProgressStepper } from "#lib/components/dashboard/index.ts";
+	import { API_BASE_URL } from "#lib/api/base-url.ts";
+	import type { VoterListStatus } from "#lib/api/generated/models/VoterListStatus.ts";
+	import type { PetitionsStatus } from "#lib/api/generated/models/PetitionsStatus.ts";
 	const API_BASE = API_BASE_URL;
-	const campaignId = $derived(page.params.id ?? '');
+	const campaignId = $derived(page.params.id ?? "");
 
 	let metrics = $state({
 		totalSignatures: 0,
@@ -19,7 +19,7 @@
 		mediumConfidence: 0,
 		lowConfidence: 0,
 		progressPercentage: 0,
-		voterListCount: null as number | null
+		voterListCount: null as number | null,
 	});
 	let loading = $state(true);
 
@@ -58,7 +58,7 @@
 				};
 			}
 		} catch (error) {
-			console.error('Failed to fetch setup status:', error);
+			console.error("Failed to fetch setup status:", error);
 		} finally {
 			loadingStatus = false;
 		}
@@ -66,17 +66,20 @@
 
 	const campaign = $derived($campaigns.campaigns.find((c) => String(c.id) === String(campaignId)));
 
-	const campaignJobs = $derived($jobs.jobs.filter((job) => String(job.campaignId) === String(campaignId)).sort((a, b) => {
-		const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-		const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-		return bTime - aTime;
-			})
+	const campaignJobs = $derived(
+		$jobs.jobs
+			.filter((job) => String(job.campaignId) === String(campaignId))
+			.sort((a, b) => {
+				const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+				const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+				return bTime - aTime;
+			}),
 	);
 	const hasCrops = $derived(metrics.totalSignatures > 0);
 	const hasMatchResults = $derived(metrics.processed > 0);
 
 	function formatMetric(value: number, hasData: boolean): string | number {
-		return hasData ? value : 'N/A';
+		return hasData ? value : "N/A";
 	}
 
 	async function fetchMetrics() {
@@ -91,11 +94,11 @@
 					mediumConfidence: data.mediumConfidence ?? 0,
 					lowConfidence: data.lowConfidence ?? 0,
 					progressPercentage: data.progressPercentage ?? 0,
-					voterListCount: data.voterListCount ?? null
+					voterListCount: data.voterListCount ?? null,
 				};
 			}
 		} catch (error) {
-			console.error('Failed to fetch metrics:', error);
+			console.error("Failed to fetch metrics:", error);
 		} finally {
 			loading = false;
 		}
@@ -107,10 +110,13 @@
 		fetchMetrics();
 		fetchSetupStatus();
 
-		document.addEventListener('votecatcher:setup:updated', handleSetupUpdated as EventListener);
+		document.addEventListener("votecatcher:setup:updated", handleSetupUpdated as EventListener);
 
 		return () => {
-			document.removeEventListener('votecatcher:setup:updated', handleSetupUpdated as EventListener);
+			document.removeEventListener(
+				"votecatcher:setup:updated",
+				handleSetupUpdated as EventListener,
+			);
 		};
 	});
 
@@ -120,7 +126,7 @@
 	}
 
 	afterNavigate(({ from, to, shallow, type }) => {
-		if (shallow && type === 'goto') return;
+		if (shallow && type === "goto") return;
 
 		if (from?.url.pathname !== to?.url.pathname) {
 			fetchSetupStatus();
@@ -129,7 +135,7 @@
 </script>
 
 <svelte:head>
-	<title>{campaign?.uniqueName || campaign?.title || 'Campaign'} — Votecatcher</title>
+	<title>{campaign?.uniqueName || campaign?.title || "Campaign"} — Votecatcher</title>
 	<meta name="description" content="Campaign dashboard for signature verification." />
 </svelte:head>
 
@@ -139,12 +145,22 @@
 	<div class="space-y-6">
 		<div class="flex items-center justify-between">
 			<div>
-				<h1 class="text-3xl font-bold text-slate-900">{campaign?.uniqueName || campaign?.title || 'Campaign'}</h1>
-				<p class="mt-1 text-slate-600">{campaign?.region || ''} • {campaign?.year || ''}</p>
+				<h1 class="text-3xl font-bold text-slate-900">
+					{campaign?.uniqueName || campaign?.title || "Campaign"}
+				</h1>
+				<p class="mt-1 text-slate-600">{campaign?.region || ""} • {campaign?.year || ""}</p>
 			</div>
 			<div class="flex gap-3">
-				<Button variant="secondary" text="Upload Files" onclick={() => goto(`/workspace/${campaignId}/upload`)} />
-				<Button variant="primary" text="New Job" onclick={() => goto(`/workspace/${campaignId}/jobs`)} />
+				<Button
+					variant="secondary"
+					text="Upload Files"
+					onclick={() => goto(`/workspace/${campaignId}/upload`)}
+				/>
+				<Button
+					variant="primary"
+					text="New Job"
+					onclick={() => goto(`/workspace/${campaignId}/jobs`)}
+				/>
 			</div>
 		</div>
 
@@ -153,36 +169,54 @@
 				voterListStatus={setupStatus.voter_list}
 				petitionStatus={setupStatus.petitions}
 				hasJobs={setupStatus.jobs.total > 0}
-				campaignId={campaignId}
+				{campaignId}
 			/>
 		{/if}
 
 		<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4" data-testid="metrics">
 			<div class="rounded-lg border border-slate-200 bg-white p-6">
 				<h3 class="text-sm font-medium text-slate-600">Total Signatures</h3>
-				<p class="mt-2 text-3xl font-bold text-slate-900">{formatMetric(metrics.totalSignatures, hasCrops)}</p>
+				<p class="mt-2 text-3xl font-bold text-slate-900">
+					{formatMetric(metrics.totalSignatures, hasCrops)}
+				</p>
 			</div>
 			<div class="rounded-lg border border-slate-200 bg-white p-6">
 				<h3 class="text-sm font-medium text-slate-600">Processed</h3>
-				<p class="mt-2 text-3xl font-bold text-slate-900">{formatMetric(metrics.processed, hasMatchResults)}</p>
+				<p class="mt-2 text-3xl font-bold text-slate-900">
+					{formatMetric(metrics.processed, hasMatchResults)}
+				</p>
 				{#if hasMatchResults}
-					<p class="mt-1 text-sm text-slate-500">{metrics.progressPercentage.toFixed(1)}% complete</p>
+					<p class="mt-1 text-sm text-slate-500">
+						{metrics.progressPercentage.toFixed(1)}% complete
+					</p>
 				{/if}
 			</div>
 			<div class="rounded-lg border border-slate-200 bg-white p-6">
 				<h3 class="text-sm font-medium text-slate-600">Active Jobs</h3>
-				<p class="mt-2 text-3xl font-bold text-slate-900">{campaignJobs.filter((j) => ['NOT_STARTED', 'OCR_PENDING', 'OCR_STARTED', 'MATCHING'].includes(j.status)).length}</p>
+				<p class="mt-2 text-3xl font-bold text-slate-900">
+					{
+						campaignJobs.filter((j) =>
+							["NOT_STARTED", "OCR_PENDING", "OCR_STARTED", "MATCHING"].includes(j.status),
+						).length
+					}
+				</p>
 			</div>
 			<div class="rounded-lg border border-slate-200 bg-white p-6">
 				<h3 class="text-sm font-medium text-slate-600">Voter List</h3>
-				<p class="mt-2 text-3xl font-bold {metrics.voterListCount ? 'text-slate-900' : 'text-slate-400'}">
-					{metrics.voterListCount ?? 'N/A'}
+				<p
+					class="mt-2 text-3xl font-bold {metrics.voterListCount
+						? 'text-slate-900'
+						: 'text-slate-400'}"
+				>
+					{metrics.voterListCount ?? "N/A"}
 				</p>
 				{#if metrics.voterListCount}
 					<p class="mt-1 text-sm text-slate-500">registered voters</p>
 				{:else}
 					<p class="mt-1 text-sm text-slate-500">
-						<a href="/workspace/{campaignId}/upload" class="text-blue-600 hover:underline">Upload voter list</a>
+						<a href="/workspace/{campaignId}/upload" class="text-blue-600 hover:underline">
+							Upload voter list
+						</a>
 					</p>
 				{/if}
 			</div>
@@ -202,9 +236,7 @@
 							total={metrics.totalSignatures}
 						/>
 					{:else}
-						<div
-							class="flex flex-col items-center justify-center py-8 text-slate-500"
-						>
+						<div class="flex flex-col items-center justify-center py-8 text-slate-500">
 							<svg
 								class="w-12 h-12 mb-3 text-slate-300"
 								fill="none"
@@ -228,24 +260,42 @@
 			<div class="rounded-lg border border-slate-200 bg-white p-6">
 				<div class="flex items-center justify-between">
 					<h2 class="text-lg font-semibold text-slate-900">Recent Jobs</h2>
-					<a href="/workspace/{campaignId}/jobs" class="text-sm text-blue-600 hover:text-blue-700">View all</a>
+					<a href="/workspace/{campaignId}/jobs" class="text-sm text-blue-600 hover:text-blue-700">
+						View all
+					</a>
 				</div>
 
 				{#if campaignJobs.length === 0}
-					<p class="mt-4 text-sm text-slate-500">No jobs yet. Create your first job to get started.</p>
+					<p class="mt-4 text-sm text-slate-500">
+						No jobs yet. Create your first job to get started.
+					</p>
 				{:else}
 					<div class="mt-4 space-y-3">
 						{#each campaignJobs.slice(0, 5) as job}
-							<a href="/workspace/{campaignId}/jobs/{job.jobId}" class="block rounded-lg border border-slate-200 p-3 hover:bg-slate-50">
+							<a
+								href="/workspace/{campaignId}/jobs/{job.jobId}"
+								class="block rounded-lg border border-slate-200 p-3 hover:bg-slate-50"
+							>
 								<div class="flex items-center justify-between">
 									<span class="text-sm font-medium text-slate-900">Job #{job.jobId}</span>
 									<div class="text-right">
-										<div class="text-xs text-slate-500">{job.createdAt ? new Date(job.createdAt).toLocaleDateString() : '-'}</div>
-										<div class="text-xs text-slate-400">{job.createdAt ? new Date(job.createdAt).toLocaleTimeString() : ''}</div>
+										<div class="text-xs text-slate-500">
+											{job.createdAt ? new Date(job.createdAt).toLocaleDateString() : "-"}
+										</div>
+										<div class="text-xs text-slate-400">
+											{job.createdAt ? new Date(job.createdAt).toLocaleTimeString() : ""}
+										</div>
 									</div>
 								</div>
-								<span class="mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium {job.status === 'MATCHING_COMPLETED' ? 'bg-green-100 text-green-800' : job.status.includes('FAILED') || job.status.includes('ERROR') ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'}">
-									{job.status.replace(/_/g, ' ')}
+								<span
+									class="mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium {job.status ===
+									'MATCHING_COMPLETED'
+										? 'bg-green-100 text-green-800'
+										: job.status.includes('FAILED') || job.status.includes('ERROR')
+											? 'bg-red-100 text-red-800'
+											: 'bg-blue-100 text-blue-800'}"
+								>
+									{job.status.replace(/_/g, " ")}
 								</span>
 							</a>
 						{/each}
@@ -257,10 +307,22 @@
 		<div class="rounded-lg border border-slate-200 bg-white p-6">
 			<h2 class="text-lg font-semibold text-slate-900">Quick Actions</h2>
 			<div class="mt-4 flex flex-wrap gap-3">
-				<Button variant="secondary" text="Upload Voter List" onclick={() => goto(`/workspace/${campaignId}/upload`)} />
-				<Button variant="secondary" text="Upload Petitions" onclick={() => goto(`/workspace/${campaignId}/upload`)} />
+				<Button
+					variant="secondary"
+					text="Upload Voter List"
+					onclick={() => goto(`/workspace/${campaignId}/upload`)}
+				/>
+				<Button
+					variant="secondary"
+					text="Upload Petitions"
+					onclick={() => goto(`/workspace/${campaignId}/upload`)}
+				/>
 				{#if hasMatchResults}
-					<Button variant="secondary" text="View Results" onclick={() => goto(`/workspace/${campaignId}/results`)} />
+					<Button
+						variant="secondary"
+						text="View Results"
+						onclick={() => goto(`/workspace/${campaignId}/results`)}
+					/>
 				{/if}
 			</div>
 		</div>

@@ -1,23 +1,23 @@
 <script lang="ts">
-	import { cn } from '#lib/utils/cn.ts';
-	import { tick } from 'svelte';
+	import { cn } from "#lib/utils/cn.ts";
+	import { tick } from "svelte";
 
 	interface Props {
 		open: boolean;
 		title?: string;
-		size?: 'sm' | 'md' | 'lg';
+		size?: "sm" | "md" | "lg";
 		closeOnBackdrop?: boolean;
 		onClose: () => void;
-		children?: import('svelte').Snippet;
+		children?: import("svelte").Snippet;
 	}
 
 	let {
 		open,
-		title = '',
-		size = 'md',
+		title = "",
+		size = "md",
 		closeOnBackdrop = true,
 		onClose,
-		children
+		children,
 	}: Props = $props();
 
 	let modalRef: HTMLDivElement | undefined = $state();
@@ -25,18 +25,18 @@
 	let previouslyFocusedElement: HTMLElement | undefined = $state();
 
 	const sizeClasses: Record<string, string> = {
-		sm: 'max-w-sm',
-		md: 'max-w-md',
-		lg: 'max-w-lg'
+		sm: "max-w-sm",
+		md: "max-w-md",
+		lg: "max-w-lg",
 	};
 
 	const modalClasses = $derived(
 		cn(
-			'bg-white rounded-lg shadow-xl',
-			'w-full mx-4',
-			'max-h-[90vh] overflow-y-auto',
-			sizeClasses[size]
-		)
+			"bg-white rounded-lg shadow-xl",
+			"w-full mx-4",
+			"max-h-[90vh] overflow-y-auto",
+			sizeClasses[size],
+		),
 	);
 
 	function handleBackdropClick(e: MouseEvent) {
@@ -48,14 +48,14 @@
 	function handleKeyDown(e: KeyboardEvent) {
 		if (!open) return;
 
-		if (e.key === 'Escape') {
+		if (e.key === "Escape") {
 			onClose();
 			return;
 		}
 
-		if (e.key === 'Tab' && modalRef) {
+		if (e.key === "Tab" && modalRef) {
 			const focusableElements = modalRef.querySelectorAll<HTMLElement>(
-				'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+				'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
 			);
 
 			if (focusableElements.length === 0) {
@@ -85,7 +85,7 @@
 		if (open) {
 			previouslyFocusedElement = document.activeElement as HTMLElement;
 
-			document.addEventListener('keydown', handleKeyDown);
+			document.addEventListener("keydown", handleKeyDown);
 
 			tick().then(() => {
 				if (closeButtonRef) {
@@ -94,7 +94,7 @@
 			});
 
 			return () => {
-				document.removeEventListener('keydown', handleKeyDown);
+				document.removeEventListener("keydown", handleKeyDown);
 				if (previouslyFocusedElement) {
 					previouslyFocusedElement.focus();
 				}
@@ -112,18 +112,15 @@
 		onclick={handleBackdropClick}
 	>
 		<!-- Backdrop -->
-		<div
-			class="fixed inset-0 bg-black/50 transition-opacity"
-			aria-hidden="true"
-		></div>
+		<div class="fixed inset-0 bg-black/50 transition-opacity" aria-hidden="true"></div>
 
 		<!-- Modal -->
 		<div
 			bind:this={modalRef}
 			role="dialog"
 			aria-modal="true"
-			aria-labelledby={title ? 'modal-title' : undefined}
-			class={cn(modalClasses, 'relative z-10')}
+			aria-labelledby={title ? "modal-title" : undefined}
+			class={cn(modalClasses, "relative z-10")}
 		>
 			<!-- Header -->
 			<div class="flex items-center justify-between p-4 border-b border-gray-200">

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { MatchColumn } from '#lib/workspace-types.ts';
+	import { MatchColumn } from "#lib/workspace-types.ts";
 
 	interface Props {
 		column: MatchColumn;
@@ -9,7 +9,7 @@
 
 	let { column, sortAscending = false, toggleSort }: Props = $props();
 	function onSortClick() {
-		console.log('column data: ', column);
+		console.log("column data: ", column);
 		toggleSort([!sortAscending, column]);
 	}
 </script>

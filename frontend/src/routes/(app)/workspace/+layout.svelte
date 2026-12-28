@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { page } from '$app/state';
-	import { Sidebar } from '#lib/components/layout/index.ts';
+	import { page } from "$app/state";
+	import { Sidebar } from "#lib/components/layout/index.ts";
 	let { children } = $props();
 
 	// Check if we're on a campaign-scoped route (has ID parameter)
