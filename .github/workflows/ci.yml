@@ -34,6 +34,7 @@ jobs:
           filters: |
             shared: &shared
               - 'justfile'
+              - 'Makefile'
               - 'scripts/**'
               - '.github/workflows/**'
               - 'docker-compose*.yml'
@@ -945,11 +946,13 @@ jobs:
         run: go install github.com/google/osv-scanner/cmd/osv-scanner@v1.9.2
 
       - name: Install trivy
+        # Bump the checksum together with the version (trivy_<ver>_checksums.txt on the release).
         run: |
           TRIVY_VERSION=0.76.2
           curl -sfL --retry 3 --retry-delay 2 --retry-all-errors \
             -o /tmp/trivy.tar.gz \
             "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf  /tmp/trivy.tar.gz" | sha256sum -c -
           tar -xzf /tmp/trivy.tar.gz -C /usr/local/bin trivy
           trivy --version
 
@@ -1379,13 +1382,15 @@ jobs:
     timeout-minutes: 5
     steps:
       # The one check to require on main. Skipped is fine (path filters); anything
-      # other than success or skipped (failure, cancelled) fails the run.
+      # other than success or skipped (failure, cancelled) fails the run, except a
+      # cancelled dependency-advisory-triage (see below).
       - name: Check required jobs
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          if echo "$NEEDS" | jq -e 'any(.[]; .result != "success" and .result != "skipped")' > /dev/null; then
+          # dependency-advisory-triage files findings for triage without failing CI, and its concurrency group lets a newer queued run cancel an older queued one, so `cancelled` is not a failure.
+          if echo "$NEEDS" | jq -e 'any(to_entries[]; .value.result != "success" and .value.result != "skipped" and ((.key != "dependency-advisory-triage") or (.value.result != "cancelled")))' > /dev/null; then
             echo "::error::A required CI job failed or was cancelled."
             exit 1
           fi
