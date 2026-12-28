@@ -126,8 +126,40 @@ jobs:
   release-checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Read-only: this job only inspects files and asks GitHub whether the tagged
+    # commit's CI run is green. `contents: read` is the minimum for checkout.
+    permissions:
+      checks: read
+      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fail unless CI result is green on the tagged commit
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA="$(git rev-parse "$TAG^{commit}")"
+          RUNS="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs?check_name=CI%20result")"
+          STATE="$(
+            echo "$RUNS" | jq -r '
+              if .total_count == 0 then
+                "missing"
+              else
+                .check_runs | max_by(.id) |
+                if .status != "completed" then "status=\(.status)"
+                elif .conclusion != "success" then "conclusion=\(.conclusion)"
+                else "success"
+                end
+              end')"
+          if [ "$STATE" != "success" ]; then
+            echo "::error::Release blocked: the 'CI result' check for commit ${SHA} is ${STATE}, not success."
+            exit 1
+          fi
+          echo "CI result is success for commit ${SHA}"
 
       - name: Check tag matches recorded versions
         env:

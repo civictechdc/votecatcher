@@ -191,11 +191,15 @@ Bypass should be rare and the PR branch should be amended to a conventional comm
 
 Commitizen config lives in [.cz.toml](../../.cz.toml) at the repo root.
 
+Tags use the SemVer 2 prerelease form (`v1.0.0-alpha.8`; the earliest tag is `v0.1.0-alpha.1`), so `version_scheme` is `semver2`
+(Semantic Versioning v2): `cz bump --prerelease alpha` produces `alpha.N` prereleases that match the tags.
+The `semver` scheme (v1) would render them `aN`.
+
 ```toml
 [tool.commitizen]
 name = "cz_conventional_commits"
 tag_format = "v$version"
-version_scheme = "semver"
+version_scheme = "semver2"
 version = "1.0.0-alpha.1"
 update_changelog_on_bump = false
 version_files = [

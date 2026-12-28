@@ -1,6 +1,6 @@
 {
 	"name": "frontend",
-	"version": "1.0.0-a9",
+	"version": "1.0.0-alpha.9",
 	"private": true,
 	"type": "module",
 	"imports": {
