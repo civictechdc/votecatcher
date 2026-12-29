@@ -24,7 +24,7 @@
         "@faker-js/faker": "^10.6.0",
         "@openapitools/openapi-generator-cli": "2.44.1",
         "@playwright/test": "1.66.1",
-        "@storybook/addon-a11y": "^10.6.2",
+        "@storybook/addon-a11y": "^11.1.0",
         "@storybook/addon-docs": "^11.0.7",
         "@storybook/addon-svelte-csf": "^5.1.5",
         "@storybook/addon-vitest": "^10.6.2",
@@ -530,7 +530,7 @@
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
-    "@storybook/addon-a11y": ["@storybook/addon-a11y@10.6.2", "", { "dependencies": { "@storybook/global": "^5.0.0", "axe-core": "^4.2.0" }, "peerDependencies": { "storybook": "^10.6.2" } }, "sha512-zleS+btwrTRcUf3opbZntKsEt6PTqAtxsek08tx5jh5fRvd6wWmtnwW3uaBcypfIKnheTB3KGljJwFX+Mc+Umg=="],
+    "@storybook/addon-a11y": ["@storybook/addon-a11y@11.1.0", "", { "dependencies": { "axe-core": "^4.2.0" }, "peerDependencies": { "storybook": "^11.1.0" } }, "sha512-DquxTVZjr5xiQKYGNw49f6qukULRs3FKt8SaPNyF/D49YlPU1ivoI02ZKAU6SGKkadC2wklXCwRBkceCnmTmqw=="],
 
     "@storybook/addon-docs": ["@storybook/addon-docs@11.0.7", "", { "dependencies": { "@mdx-js/react": "^3.0.0", "@storybook/icons": "^2.0.2", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0", "unplugin": "^2.3.5" }, "peerDependencies": { "@types/react": "^18.0.0 || ^19.0.0", "storybook": "^11.0.7" }, "optionalPeers": ["@types/react"] }, "sha512-r+6/ww+RZRhfbQbT1BOxA8w4yLlvtqleNyNF65g3Yi7/Ih9vOoxcQmwj2Yy5ZEPVH5mNlTzxUDJKiRFQCbQD3w=="],
 
