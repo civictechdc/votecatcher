@@ -2,7 +2,8 @@
 # the PR gate in .github/workflows/ci.yml (frontend-quality) and the weekly
 # dependency-advisory-triage job (ADR-0012).
 # One advisory per line: <GHSA or numeric id>  <package severity> | reason | owner | review by.
-# Only the first word of each line is used; # lines and blank lines are skipped.
+# scripts/audit-ignore-ids.sh checks every line (id, owner, review date) for all three
+# readers; a malformed line or a past review date fails them. # lines and blank lines are skipped.
 # All chains below are dev/build-time only; nothing ships to production.
 
 GHSA-gcqx-w48m-w2h4  deepmerge LOW | no fixed release upstream (4.3.1 is latest); build-time via @sveltejs/vite-plugin-svelte and adapter-node > @rollup/plugin-node-resolve | @kvithayathil | 2027-03-01, or when deepmerge > 4.3.1 ships

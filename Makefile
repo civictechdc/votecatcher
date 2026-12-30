@@ -117,7 +117,7 @@ security-scan-backend:
 	cd backend && uv audit
 
 security-scan-frontend:
-	cd frontend && bun audit $$(awk '!/^#/ && NF {print "--ignore", $$1}' audit-ignore.txt)
+	cd frontend && ids=$$(../scripts/audit-ignore-ids.sh audit-ignore.txt) && bun audit $$(for id in $$ids; do printf -- '--ignore %s ' "$$id"; done)
 
 sast:
 	semgrep --config auto --config p/owasp-top-ten --config p/fastapi --config p/jwt --config p/xss --json -o semgrep-results.json backend/ frontend/src/

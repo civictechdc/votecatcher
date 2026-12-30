@@ -352,9 +352,11 @@ jobs:
         # Accepted advisories, each with reason, owner and review date: frontend/audit-ignore.txt
         run: |
           cd frontend
-          [ -f audit-ignore.txt ] || { echo "::error::frontend/audit-ignore.txt is missing"; exit 1; }
-          # shellcheck disable=SC2046
-          bun audit $(awk '!/^#/ && NF {print "--ignore", $1}' audit-ignore.txt)
+          IGNORES=$(../scripts/audit-ignore-ids.sh audit-ignore.txt)
+          IGNORE_FLAGS=""
+          for id in $IGNORES; do IGNORE_FLAGS="$IGNORE_FLAGS --ignore $id"; done
+          # shellcheck disable=SC2086
+          bun audit $IGNORE_FLAGS
 
       - name: Frontend failure summary
         if: failure()
@@ -520,8 +522,7 @@ jobs:
         # exit code, is a tooling error that fails the run (ADR-0012).
         run: |
           cd frontend
-          [ -f audit-ignore.txt ] || { echo "::error::frontend/audit-ignore.txt is missing"; exit 1; }
-          IGNORES=$(awk '!/^#/ && NF {print $1}' audit-ignore.txt)
+          IGNORES=$(../scripts/audit-ignore-ids.sh audit-ignore.txt)
           IGNORE_FLAGS=""
           for id in $IGNORES; do IGNORE_FLAGS="$IGNORE_FLAGS --ignore $id"; done
           set +e

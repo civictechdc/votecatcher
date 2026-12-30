@@ -152,7 +152,7 @@ security-scan-backend:
 # Run frontend security scan (bun audit)
 # Accepted advisories (shared with CI): frontend/audit-ignore.txt
 security-scan-frontend:
-    cd frontend && bun audit $(awk '!/^#/ && NF {print "--ignore", $1}' audit-ignore.txt)
+    cd frontend && ids=$(../scripts/audit-ignore-ids.sh audit-ignore.txt) && bun audit $(for id in $ids; do printf -- '--ignore %s ' "$id"; done)
 
 # Run SAST with semgrep (full scan)
 sast:
