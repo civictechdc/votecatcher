@@ -1,13 +1,13 @@
 <script lang="ts">
-	import MatchConfidenceIndicator from '#lib/components/MatchConfidenceIndicator.svelte';
-	import { mockMatchResponse, expectedConfidenceLevels } from '#lib/mockMatchData.ts';
-	import { convertMatchResponseToMatchResults } from '#lib/utils.ts';
-	import type { ConfidenceThresholds } from '#lib/workspace-types.ts';
+	import MatchConfidenceIndicator from "#lib/components/MatchConfidenceIndicator.svelte";
+	import { mockMatchResponse, expectedConfidenceLevels } from "#lib/mockMatchData.ts";
+	import { convertMatchResponseToMatchResults } from "#lib/utils.ts";
+	import type { ConfidenceThresholds } from "#lib/workspace-types.ts";
 
 	// Test thresholds
 	const testThresholds: ConfidenceThresholds = {
 		high: 95,
-		medium: 90
+		medium: 90,
 	};
 
 	// Convert mock response to match results
@@ -15,16 +15,16 @@
 
 	// Log the results for debugging
 	$effect(() => {
-		console.log('Test Match Results:', matchResults);
-		console.log('Match Records:', matchResults.matchRecords);
+		console.log("Test Match Results:", matchResults);
+		console.log("Match Records:", matchResults.matchRecords);
 
 		// Test each record
 		matchResults.matchRecords.forEach((record, idx) => {
-			const matchScore = record['Match Score'];
+			const matchScore = record["Match Score"];
 			console.log(`Record ${idx}:`, {
 				matchScore,
 				type: typeof matchScore,
-				expectedConfidence: expectedConfidenceLevels[idx]
+				expectedConfidence: expectedConfidenceLevels[idx],
 			});
 		});
 	});
@@ -55,13 +55,13 @@
 			{#each matchResults.matchRecords as record, idx}
 				<tr class="hover:bg-gray-50">
 					<td class="border px-4 py-2 text-center">{idx}</td>
-					<td class="border px-4 py-2">{record['OCR Name']}</td>
+					<td class="border px-4 py-2">{record["OCR Name"]}</td>
 					<td class="border px-4 py-2 text-center font-mono">
-						{record['Match Score']} ({typeof record['Match Score']})
+						{record["Match Score"]} ({typeof record["Match Score"]})
 					</td>
 					<td class="border px-4 py-2 text-center">
 						<MatchConfidenceIndicator
-							matchScore={record['Match Score']}
+							matchScore={record["Match Score"]}
 							confidenceThreshold={testThresholds}
 						/>
 					</td>

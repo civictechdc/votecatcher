@@ -1,6 +1,6 @@
 <script lang="ts">
-	import MatchConfidenceIndicator from './MatchConfidenceIndicator.svelte';
-	import type { ConfidenceThresholds } from '#lib/workspace-types.ts';
+	import MatchConfidenceIndicator from "./MatchConfidenceIndicator.svelte";
+	import type { ConfidenceThresholds } from "#lib/workspace-types.ts";
 
 	const PAGE_SIZE_OPTIONS = [20, 50, 100] as const;
 
@@ -20,7 +20,7 @@
 	let {
 		rows = [],
 		columns = [],
-		confidenceThreshold = { high: 95, medium: 90 } as ConfidenceThresholds
+		confidenceThreshold = { high: 95, medium: 90 } as ConfidenceThresholds,
 	}: Props = $props();
 
 	let currentPage = $state(0);
@@ -56,7 +56,9 @@
 			</thead>
 			<tbody>
 				{#if visibleRows.length === 0}
-					<tr><td class="p-4 text-center text-slate-500" colspan={columns.length}>No rows</td></tr>
+					<tr>
+						<td class="p-4 text-center text-slate-500" colspan={columns.length}>No rows</td>
+					</tr>
 				{:else}
 					{#each visibleRows as row}
 						<tr class="odd:bg-white even:bg-slate-50 hover:bg-slate-100">
@@ -78,12 +80,14 @@
 	</div>
 
 	<div class="mt-3 flex items-center justify-between">
-		<div class="text-sm text-slate-500">
-			{startRow}-{endRow} of {totalRows} rows
-		</div>
+		<div class="text-sm text-slate-500">{startRow}-{endRow} of {totalRows} rows</div>
 		<div class="text-sm text-slate-600">
 			<label for="page-size" class="mr-2">Rows per page:</label>
-			<select id="page-size" class="rounded border border-slate-300 bg-white px-2 py-1 text-sm focus:border-blue-500 focus:outline-none" bind:value={pageSizeState}>
+			<select
+				id="page-size"
+				class="rounded border border-slate-300 bg-white px-2 py-1 text-sm focus:border-blue-500 focus:outline-none"
+				bind:value={pageSizeState}
+			>
 				{#each PAGE_SIZE_OPTIONS as size}
 					<option value={size}>{size}</option>
 				{/each}
@@ -93,26 +97,32 @@
 			<button
 				class="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
 				onclick={() => goto(0)}
-				disabled={currentPage === 0}>First</button
+				disabled={currentPage === 0}
 			>
+				First
+			</button>
 			<button
 				class="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
 				onclick={() => goto(currentPage - 1)}
-				disabled={currentPage === 0}>Prev</button
+				disabled={currentPage === 0}
 			>
-			<span class="px-2 text-sm text-slate-600">
-				Page {currentPage + 1} of {pageCount}
-			</span>
+				Prev
+			</button>
+			<span class="px-2 text-sm text-slate-600">Page {currentPage + 1} of {pageCount}</span>
 			<button
 				class="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
 				onclick={() => goto(currentPage + 1)}
-				disabled={currentPage >= pageCount - 1}>Next</button
+				disabled={currentPage >= pageCount - 1}
 			>
+				Next
+			</button>
 			<button
 				class="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
 				onclick={() => goto(pageCount - 1)}
-				disabled={currentPage >= pageCount - 1}>Last</button
+				disabled={currentPage >= pageCount - 1}
 			>
+				Last
+			</button>
 		</div>
 	</div>
 </div>

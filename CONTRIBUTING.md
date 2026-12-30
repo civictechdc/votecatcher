@@ -9,7 +9,7 @@ Thanks for your interest in contributing. This guide covers development setup, c
 - [Python 3.12+](https://www.python.org/downloads/) (3.13 recommended)
 - [uv](https://docs.astral.sh/uv/) — Python package manager
 - [Node.js 24](https://nodejs.org/) (required for the production runtime)
-- [Bun 1.3.14](https://bun.sh/) runtime and package manager
+- [Bun 1.4.3](https://bun.sh/) runtime and package manager
 - [Git](https://git-scm.com/)
 - [just](https://github.com/casey/just) — Task runner
 - Docker (optional, for PostgreSQL and containerized dev)
@@ -72,7 +72,7 @@ just dev
 | Tool | Command | Purpose |
 |------|---------|---------|
 | oxlint | `just lint-frontend` | Linting |
-| oxfmt | `just fmt:check` (in frontend/) | Formatting |
+| oxfmt | `bun run fmt:check` (in frontend/) | Formatting |
 | svelte-check | `just typecheck-frontend` | Type checking |
 | vitest + playwright | `just test-frontend` | Tests |
 
@@ -180,11 +180,11 @@ Keep PRs concise and clear:
 
 ### CI Checks
 
-All PRs must pass these checks:
+`CI result` sums up the jobs below: it passes only when each one passed or was skipped because the change does not touch its area (documentation-only changes skip the app checks). Changes to `scripts/`, `.github/workflows/`, `justfile`, `docker-compose*.yml`, `.trivyignore` or `security/` run the backend and frontend checks. A newer push to the same PR cancels the older run.
 
 | Check | What it validates |
 |-------|-------------------|
-| `prepare` | Lockfile integrity, doc sync |
+| `prepare` | Lockfile integrity, doc sync, workflow lint (actionlint), changed shell scripts (shellcheck) |
 | `secrets-scan` | No leaked credentials |
 | `backend-quality` | Lint, typecheck, tests, bandit, audit |
 | `frontend-quality` | Lint, typecheck, tests, audit |
@@ -193,6 +193,7 @@ All PRs must pass these checks:
 | `sca` | Dependency vulnerability scanning |
 | `dast-smoke` | Runtime security testing |
 | `docker-build` | Container build + Trivy scan |
+| `e2e-smoke` | Browser smoke test of the built app with simulated OCR (`bun run test:e2e:prod`) |
 
 ### Review
 

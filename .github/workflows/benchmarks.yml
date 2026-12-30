@@ -5,10 +5,17 @@ on:
     paths:
       - "backend/**"
       - "frontend/**"
+      - "justfile"
+      - ".github/workflows/benchmarks.yml"
+
+concurrency:
+  group: benchmarks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   benchmarks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -36,6 +43,7 @@ jobs:
 
   bundle-size:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 

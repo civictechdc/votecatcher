@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { cn } from '#lib/utils/cn.ts';
+	import { cn } from "#lib/utils/cn.ts";
 
 	interface Props {
 		id: string;
-		type?: 'text' | 'email' | 'password' | 'number' | 'file';
+		type?: "text" | "email" | "password" | "number" | "file";
 		label?: string;
 		name?: string;
 		value?: string | number;
@@ -19,18 +19,18 @@
 
 	let {
 		id,
-		type = 'text',
-		label = '',
+		type = "text",
+		label = "",
 		name = id,
-		value = $bindable(''),
-		placeholder = '',
-		helperText = '',
-		errorMessage = '',
+		value = $bindable(""),
+		placeholder = "",
+		helperText = "",
+		errorMessage = "",
 		disabled = false,
 		readonly = false,
 		required = false,
 		error = false,
-		class: className = ''
+		class: className = "",
 	}: Props = $props();
 
 	const helperId = $derived(`${id}-helper`);
@@ -38,15 +38,15 @@
 
 	const inputClasses = $derived(
 		cn(
-			'w-full px-3 py-2 border rounded-md shadow-sm',
-			'focus:outline-none focus:ring-2 focus:ring-offset-0',
-			'bg-white text-gray-900',
+			"w-full px-3 py-2 border rounded-md shadow-sm",
+			"focus:outline-none focus:ring-2 focus:ring-offset-0",
+			"bg-white text-gray-900",
 			error
-				? 'border-red-500 focus:ring-red-500 focus:border-red-500'
-				: 'border-gray-300 focus:ring-blue-500 focus:border-blue-500',
-			disabled && 'opacity-50 cursor-not-allowed bg-gray-50',
-			className
-		)
+				? "border-red-500 focus:ring-red-500 focus:border-red-500"
+				: "border-gray-300 focus:ring-blue-500 focus:border-blue-500",
+			disabled && "opacity-50 cursor-not-allowed bg-gray-50",
+			className,
+		),
 	);
 </script>
 
@@ -70,7 +70,7 @@
 		{readonly}
 		{required}
 		class={inputClasses}
-		aria-invalid={error ? 'true' : undefined}
+		aria-invalid={error ? "true" : undefined}
 		aria-describedby={helperText ? helperId : undefined}
 		aria-errormessage={error && errorMessage ? errorId : undefined}
 	/>

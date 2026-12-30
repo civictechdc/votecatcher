@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { onMount } from 'svelte';
-	import { SvelteSet } from 'svelte/reactivity';
-	import { page } from '$app/state';
-	import { campaigns } from '#lib/stores/campaigns.ts';
-	import { jobs } from '#lib/stores/jobs.ts';
-	import { Button } from '#lib/components/ui/index.ts';
-	import { API_BASE_URL } from '#lib/api/base-url.ts';
+	import { goto } from "$app/navigation";
+	import { onMount } from "svelte";
+	import { SvelteSet } from "svelte/reactivity";
+	import { page } from "$app/state";
+	import { campaigns } from "#lib/stores/campaigns.ts";
+	import { jobs } from "#lib/stores/jobs.ts";
+	import { Button } from "#lib/components/ui/index.ts";
+	import { API_BASE_URL } from "#lib/api/base-url.ts";
 	const API_BASE = `${API_BASE_URL}/api`;
 
 	interface ProviderConfig {
@@ -34,9 +34,9 @@
 	let providers = $state<ProviderConfig[]>([]);
 	let selectedScans = $state(new SvelteSet<number>());
 	let formData = $state({
-		providerName: '',
-		providerModel: '',
-		forceReprocess: false
+		providerName: "",
+		providerModel: "",
+		forceReprocess: false,
 	});
 	let submitting = $state(false);
 	let error = $state<string | null>(null);
@@ -50,10 +50,10 @@
 				const data: ScansResponse = await response.json();
 				scans = data.scans;
 			} else {
-				error = 'Failed to load scans';
+				error = "Failed to load scans";
 			}
 		} catch (e) {
-			error = 'Failed to load scans';
+			error = "Failed to load scans";
 			console.error(e);
 		}
 	}
@@ -68,14 +68,14 @@
 					formData.providerName = configured.provider;
 					formData.providerModel = configured.model;
 				} else if (providers.length > 0) {
-					formData.providerName = (providers[0]!).provider;
-					formData.providerModel = (providers[0]!).model;
+					formData.providerName = providers[0]!.provider;
+					formData.providerModel = providers[0]!.model;
 				}
 			} else {
-				error = 'Failed to load providers';
+				error = "Failed to load providers";
 			}
 		} catch (e) {
-			error = 'Failed to load providers';
+			error = "Failed to load providers";
 			console.error(e);
 		}
 	}
@@ -89,14 +89,14 @@
 	}
 
 	function formatDate(date: string | null): string {
-		if (!date) return '-';
+		if (!date) return "-";
 		const d = new Date(date);
-		return d.toLocaleDateString('en-US', {
-			month: 'short',
-			day: 'numeric',
-			year: 'numeric',
-			hour: '2-digit',
-			minute: '2-digit'
+		return d.toLocaleDateString("en-US", {
+			month: "short",
+			day: "numeric",
+			year: "numeric",
+			hour: "2-digit",
+			minute: "2-digit",
 		});
 	}
 
@@ -104,7 +104,7 @@
 		if (!campaignId) return;
 		const id = campaignId;
 		if (selectedScans.size === 0) {
-			error = 'Please select at least one scan';
+			error = "Please select at least one scan";
 			return;
 		}
 		submitting = true;
@@ -115,11 +115,11 @@
 				scanIds: Array.from(selectedScans),
 				providerName: formData.providerName || undefined,
 				providerModel: formData.providerModel || undefined,
-				forceReprocess: formData.forceReprocess
+				forceReprocess: formData.forceReprocess,
 			});
 			goto(`/workspace/${id}/jobs`);
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'Failed to save job';
+			error = e instanceof Error ? e.message : "Failed to save job";
 		} finally {
 			submitting = false;
 		}
@@ -129,7 +129,7 @@
 		if (!campaignId) return;
 		const id = campaignId;
 		if (selectedScans.size === 0) {
-			error = 'Please select at least one scan';
+			error = "Please select at least one scan";
 			return;
 		}
 		submitting = true;
@@ -140,14 +140,14 @@
 				scanIds: Array.from(selectedScans),
 				providerName: formData.providerName || undefined,
 				providerModel: formData.providerModel || undefined,
-				forceReprocess: formData.forceReprocess
+				forceReprocess: formData.forceReprocess,
 			});
 			if (job.jobId) {
 				await jobs.start(job.jobId);
 			}
 			goto(`/workspace/${id}/jobs`);
 		} catch (e) {
-			error = e instanceof Error ? e.message : 'Failed to create and run job';
+			error = e instanceof Error ? e.message : "Failed to create and run job";
 		} finally {
 			submitting = false;
 		}
@@ -161,7 +161,9 @@
 </script>
 
 <svelte:head>
-	<title>Create New Job — {campaign?.uniqueName || campaign?.title || 'Campaign'} — Votecatcher</title>
+	<title>
+		Create New Job — {campaign?.uniqueName || campaign?.title || "Campaign"} — Votecatcher
+	</title>
 	<meta name="description" content="Create a new signature matching job." />
 </svelte:head>
 
@@ -175,13 +177,13 @@
 			<span class="text-slate-900">New Job</span>
 		</nav>
 		<h1 class="text-3xl font-bold text-slate-900">Create New Job</h1>
-		<p class="mt-1 text-slate-600">{campaign?.uniqueName || campaign?.title || 'Campaign'}</p>
+		<p class="mt-1 text-slate-600">{campaign?.uniqueName || campaign?.title || "Campaign"}</p>
 	</div>
 
 	{#if error}
-			<div class="rounded-md bg-red-50 p-4 text-red-800">
-				{error}
-			</div>
+		<div class="rounded-md bg-red-50 p-4 text-red-800">
+			{error}
+		</div>
 	{/if}
 
 	<div class="rounded-lg border border-slate-200 p-6">
@@ -190,14 +192,19 @@
 		{#if scans.length === 0}
 			<p class="text-slate-500 text-sm">No petition scans uploaded yet.</p>
 			<p class="mt-2 text-sm">
-					<a href="/workspace/{campaignId}/upload" class="text-blue-600 hover:text-blue-800 underline">
-						Upload petition files first
-					</a>
+				<a
+					href="/workspace/{campaignId}/upload"
+					class="text-blue-600 hover:text-blue-800 underline"
+				>
+					Upload petition files first
+				</a>
 			</p>
 		{:else}
 			<div class="space-y-3">
 				{#each scans as scan}
-						<label class="flex items-center gap-3 p-3 rounded-md border border-slate-200 hover:bg-slate-50 cursor-pointer">
+					<label
+						class="flex items-center gap-3 p-3 rounded-md border border-slate-200 hover:bg-slate-50 cursor-pointer"
+					>
 						<input
 							type="checkbox"
 							checked={selectedScans.has(scan.id)}
@@ -206,17 +213,17 @@
 						/>
 						<div class="flex-1">
 							<p class="font-medium text-slate-900">{scan.originalFilename}</p>
-								<p class="text-sm text-slate-500">
-									{scan.pageCount ?? '?'} pages - Uploaded {formatDate(scan.uploadedAt)}
-								</p>
+							<p class="text-sm text-slate-500">
+								{scan.pageCount ?? "?"} pages - Uploaded {formatDate(scan.uploadedAt)}
+							</p>
 						</div>
 					</label>
 				{/each}
 			</div>
 
-				<p class="text-sm text-slate-500 mt-4">
-					{scans.length} scan(s) available. {selectedScans.size} selected.
-				</p>
+			<p class="text-sm text-slate-500 mt-4">
+				{scans.length} scan(s) available. {selectedScans.size} selected.
+			</p>
 		{/if}
 	</div>
 
@@ -225,9 +232,9 @@
 
 		<div class="space-y-3">
 			<div>
-					<label for="provider" class="block text-sm font-medium text-slate-700 mb-1">
-						LLM Provider
-					</label>
+				<label for="provider" class="block text-sm font-medium text-slate-700 mb-1">
+					LLM Provider
+				</label>
 				<select
 					id="provider"
 					bind:value={formData.providerName}
@@ -236,16 +243,14 @@
 					{#each providers as provider}
 						<option value={provider.provider}>
 							{provider.provider.charAt(0).toUpperCase() + provider.provider.slice(1)}
-								{#if !provider.is_configured}(not configured){/if}
+							{#if !provider.is_configured}(not configured){/if}
 						</option>
 					{/each}
 				</select>
 			</div>
 
 			<div>
-					<label for="model" class="block text-sm font-medium text-slate-700 mb-1">
-						Model
-					</label>
+				<label for="model" class="block text-sm font-medium text-slate-700 mb-1">Model</label>
 				<select
 					id="model"
 					bind:value={formData.providerModel}
@@ -265,20 +270,37 @@
 					class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
 				/>
 				<div>
-						<label for="forceReprocess" class="text-sm font-medium text-slate-700 cursor-pointer">
-							Re-process all crops
-						</label>
-						<p class="text-xs text-slate-500">
-							When checked, will re-run OCR on all crops even if results already exist.
-						</p>
+					<label for="forceReprocess" class="text-sm font-medium text-slate-700 cursor-pointer">
+						Re-process all crops
+					</label>
+					<p class="text-xs text-slate-500">
+						When checked, will re-run OCR on all crops even if results already exist.
+					</p>
 				</div>
 			</div>
 		</div>
 	</div>
 
-		<div class="flex justify-end gap-3 pt-6 border-t border-slate-200">
-			<Button variant="secondary" text="Cancel" onclick={() => goto(`/workspace/${campaignId}/jobs`)} type="button" />
-			<Button variant="secondary" text="Save" onclick={handleSave} disabled={submitting || selectedScans.size === 0} type="button" />
-			<Button variant="primary" text="Run" onclick={handleRun} disabled={submitting || selectedScans.size === 0} type="button" />
-		</div>
+	<div class="flex justify-end gap-3 pt-6 border-t border-slate-200">
+		<Button
+			variant="secondary"
+			text="Cancel"
+			onclick={() => goto(`/workspace/${campaignId}/jobs`)}
+			type="button"
+		/>
+		<Button
+			variant="secondary"
+			text="Save"
+			onclick={handleSave}
+			disabled={submitting || selectedScans.size === 0}
+			type="button"
+		/>
+		<Button
+			variant="primary"
+			text="Run"
+			onclick={handleRun}
+			disabled={submitting || selectedScans.size === 0}
+			type="button"
+		/>
+	</div>
 </div>

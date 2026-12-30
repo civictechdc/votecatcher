@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
-	import { Progress } from '#lib/components/ui/index.ts';
-	import { Navbar } from '#lib/components/layout/index.ts';
-	import { onboard, initialState } from '#lib/stores/onboarding.ts';
-	import { api } from '#lib/api/client.ts';
-	import { initMocks } from '#lib/mocks/init.ts';
-	import { OCR_PROVIDER_SELECTION } from '#lib/constants/ocr.ts';
+	import { onMount } from "svelte";
+	import { get } from "svelte/store";
+	import { Progress } from "#lib/components/ui/index.ts";
+	import { Navbar } from "#lib/components/layout/index.ts";
+	import { onboard, initialState } from "#lib/stores/onboarding.ts";
+	import { api } from "#lib/api/client.ts";
+	import { initMocks } from "#lib/mocks/init.ts";
+	import { OCR_PROVIDER_SELECTION } from "#lib/constants/ocr.ts";
 
 	type OnboardState = typeof initialState;
 
@@ -28,8 +28,8 @@
 	const steps = $derived(data.steps);
 	const years = $derived(data.years);
 	const user = $derived(data.user);
-	let errorMsg = $state('');
-	let selectedProvider = $state('');
+	let errorMsg = $state("");
+	let selectedProvider = $state("");
 	let onboardingProgress = $derived(Math.round(onboardState.currentStep + 1 / steps.length) * 100);
 
 	// Start client mocks early so api.* calls on user interaction can be intercepted.
@@ -40,9 +40,9 @@
 	// Helpers used by the UI
 	const canProceed = () => {
 		const stepId = steps[onboardState.currentStep].id;
-		if (stepId === 'provider') {
+		if (stepId === "provider") {
 			return !!onboardState.answers.selectedOcrProvider && !!onboardState.answers.ocrProviderApiKey;
-		} else if (stepId === 'campaign') {
+		} else if (stepId === "campaign") {
 			return (
 				!!onboardState.answers.campaign_name &&
 				!!onboardState.answers.campaign_year &&
@@ -56,23 +56,23 @@
 	const onOcrProviderSelected = (e: Event) => {
 		const element = e.target as HTMLSelectElement;
 		const value = element.value;
-		if (value === '') {
-			onboard.setAnswer('selectedOcrProvider', null);
+		if (value === "") {
+			onboard.setAnswer("selectedOcrProvider", null);
 		} else {
 			onboard.setAnswer(
-				'selectedOcrProvider',
-				OCR_PROVIDER_SELECTION[(e.target as HTMLSelectElement).selectedIndex - 1] ?? null
+				"selectedOcrProvider",
+				OCR_PROVIDER_SELECTION[(e.target as HTMLSelectElement).selectedIndex - 1] ?? null,
 			);
 		}
 		//Clear the api key field on each change
-		onboard.setAnswer('ocrProviderApiKey', '');
+		onboard.setAnswer("ocrProviderApiKey", "");
 	};
 
 	const next = async () => {
-		errorMsg = '';
+		errorMsg = "";
 		const stepId = steps[onboardState.currentStep].id;
 
-		if (stepId === 'provider') {
+		if (stepId === "provider") {
 			const ocrProvider = onboardState.answers.selectedOcrProvider;
 			const ocrProviderApiKey = onboardState.answers.ocrProviderApiKey;
 			if (ocrProvider && ocrProviderApiKey) {
@@ -86,13 +86,13 @@
 			}
 		}
 
-		if (stepId === 'campaign') {
+		if (stepId === "campaign") {
 			if (onboardState.answers.campaign_name && onboardState.answers.campaign_year) {
 				onboard.setLoading(true);
 				const payload = {
 					name: onboardState.answers.campaign_name,
 					year: parseInt(onboardState.answers.campaign_year),
-					description: onboardState.answers.campaign_description || undefined
+					description: onboardState.answers.campaign_description || undefined,
 				};
 				const res = await api.createCampaign(payload);
 				onboard.setLoading(false);
@@ -103,14 +103,14 @@
 				// store id from response (mock returns { id })
 				onboard.setCampaignId((res.data as { id: string }).id);
 			} else {
-				errorMsg = 'Please provide campaign name and year.';
+				errorMsg = "Please provide campaign name and year.";
 				return;
 			}
 		}
 
 		if (onboardState.currentStep < steps.length - 1) {
 			onboard.next();
-			const el = document.getElementById('step-title');
+			const el = document.getElementById("step-title");
 			el?.focus();
 		} else {
 			await complete();
@@ -126,7 +126,7 @@
 			const meta = {
 				fileName: onboardState.uploadedFile.name,
 				size: onboardState.uploadedFile.size,
-				campaignId: onboardState.answers.campaign_id || null
+				campaignId: onboardState.answers.campaign_id || null,
 			};
 			const uploadRes = await api.uploadFileMeta(meta);
 			if (!uploadRes.ok) {
@@ -135,8 +135,8 @@
 				return;
 			}
 			const proc = await api.triggerProcessFile({
-				filePath: `${user?.id ?? 'unknown'}/${onboardState.answers.campaign_id || 'no-campaign'}/${onboardState.uploadedFile?.name ?? 'unknown'}`,
-				campaignId: onboardState.answers.campaign_id ?? ''
+				filePath: `${user?.id ?? "unknown"}/${onboardState.answers.campaign_id || "no-campaign"}/${onboardState.uploadedFile?.name ?? "unknown"}`,
+				campaignId: onboardState.answers.campaign_id ?? "",
 			});
 			onboard.setLoading(false);
 			if (!proc.ok) {
@@ -144,10 +144,10 @@
 				return;
 			}
 			// Redirect to workspace on success
-			location.href = '/workspace';
+			location.href = "/workspace";
 		} else {
 			onboard.setLoading(false);
-			errorMsg = 'No file to process.';
+			errorMsg = "No file to process.";
 		}
 	};
 
@@ -156,14 +156,14 @@
 		const input = e.target as HTMLInputElement;
 		const file = input.files?.[0] ?? null;
 		if (!file) return;
-		const allowed = ['.csv', '.xlsx', '.xls', '.json'];
-		const ext = '.' + (file.name.split('.').pop() || '').toLowerCase();
+		const allowed = [".csv", ".xlsx", ".xls", ".json"];
+		const ext = "." + (file.name.split(".").pop() || "").toLowerCase();
 		if (!allowed.includes(ext)) {
-			errorMsg = 'Unsupported file type. Use CSV/Excel/JSON.';
+			errorMsg = "Unsupported file type. Use CSV/Excel/JSON.";
 			return;
 		}
 		onboard.setUploadedFile(file);
-		onboard.setAnswer('registration_data', file.name);
+		onboard.setAnswer("registration_data", file.name);
 	};
 </script>
 
@@ -175,12 +175,14 @@
 	<Navbar {user} />
 	<div class="card" style="margin-top:1rem;">
 		<div class="space-y-4">
-			<div aria-live="polite" class="sr-only">Step {onboardState.currentStep + 1} of {steps.length}</div>
+			<div aria-live="polite" class="sr-only">
+				Step {onboardState.currentStep + 1} of {steps.length}
+			</div>
 			<Progress value={onboardingProgress} />
 			<h2 id="step-title" tabindex="-1">{steps[onboardState.currentStep].title}</h2>
 			<p class="text-muted">{steps[onboardState.currentStep].description}</p>
 
-			{#if steps[onboardState.currentStep].id === 'provider'}
+			{#if steps[onboardState.currentStep].id === "provider"}
 				<div class="space-y-4">
 					<label class="label" for="provider">AI Provider</label>
 					<select
@@ -198,13 +200,16 @@
 					{#if onboardState.answers.selectedOcrProvider}
 						<label class="label" for="api-key">API Key</label>
 						<p class="text-muted">
-							To obtain an API key, visit <a
+							To obtain an API key, visit
+							<a
 								class="text-muted provider-api-key-guide-link"
 								href={onboardState.answers.selectedOcrProvider.apiKeyDocs}
 								target="_blank"
 								title={onboardState.answers.selectedOcrProvider.apiKeyDocs}
-								>{onboardState.answers.selectedOcrProvider.name}'s page</a
-							> for more information.
+							>
+								{onboardState.answers.selectedOcrProvider.name}'s page
+							</a>
+							for more information.
 						</p>
 						<input
 							id="api-key"
@@ -213,7 +218,8 @@
 							placeholder="sk-..."
 							bind:value={onboardState.answers.ocrProviderApiKey}
 							oninput={(e) =>
-								onboard.setAnswer('ocrProviderApiKey', (e.target as HTMLInputElement).value)}
+								onboard.setAnswer("ocrProviderApiKey", (e.target as HTMLInputElement).value)
+							}
 							aria-describedby="api-hint"
 						/>
 						<div id="api-hint" class="text-muted small">
@@ -223,7 +229,7 @@
 				</div>
 			{/if}
 
-			{#if steps[onboardState.currentStep].id === 'campaign'}
+			{#if steps[onboardState.currentStep].id === "campaign"}
 				<div class="space-y-4">
 					<label class="label" for="campaign-name">Campaign Name</label>
 					<input
@@ -232,7 +238,8 @@
 						placeholder="e.g., Smith for Mayor"
 						bind:value={onboardState.answers.campaign_name}
 						oninput={(e) =>
-							onboard.setAnswer('campaign_name', (e.target as HTMLInputElement).value)}
+							onboard.setAnswer("campaign_name", (e.target as HTMLInputElement).value)
+						}
 					/>
 					<div class="small text-muted">Name must be at least 3 characters.</div>
 
@@ -242,7 +249,8 @@
 						class="select"
 						bind:value={onboardState.answers.campaign_year}
 						onchange={(e) =>
-							onboard.setAnswer('campaign_year', (e.target as HTMLSelectElement).value)}
+							onboard.setAnswer("campaign_year", (e.target as HTMLSelectElement).value)
+						}
 					>
 						<option value="">Select year</option>
 						{#each years as year}
@@ -258,12 +266,13 @@
 						placeholder="Describe your campaign"
 						bind:value={onboardState.answers.campaign_description}
 						oninput={(e) =>
-							onboard.setAnswer('campaign_description', (e.target as HTMLTextAreaElement).value)}
+							onboard.setAnswer("campaign_description", (e.target as HTMLTextAreaElement).value)
+						}
 					></textarea>
 				</div>
 			{/if}
 
-			{#if steps[onboardState.currentStep].id === 'upload'}
+			{#if steps[onboardState.currentStep].id === "upload"}
 				<div class="space-y-4">
 					<label class="label" for="file-input">Registration file</label>
 					<input
@@ -276,9 +285,11 @@
 					<div class="row">
 						<button
 							class="button"
-							onclick={() => document.getElementById('file-input')?.click()}
-							disabled={onboardState.loading}>Choose file</button
+							onclick={() => document.getElementById("file-input")?.click()}
+							disabled={onboardState.loading}
 						>
+							Choose file
+						</button>
 						{#if onboardState.uploadedFile}
 							<div class="small text-muted">
 								{onboardState.uploadedFile.name} — {onboardState.uploadedFile.size} bytes
@@ -295,24 +306,26 @@
 
 			<div class="row" style="justify-content:space-between;">
 				{#if onboardState.currentStep !== 0}
-					<button class="button-outline" onclick={back} disabled={onboardState.currentStep === 0}
-						>Back</button
-					>
+					<button class="button-outline" onclick={back} disabled={onboardState.currentStep === 0}>
+						Back
+					</button>
 				{/if}
 				<div style="display:flex; gap:0.5rem;">
 					<button
 						class="button-outline"
 						onclick={() => {
 							onboard.reset();
-							location.href = '/';
-						}}>Cancel</button
+							location.href = "/";
+						}}
 					>
+						Cancel
+					</button>
 					<button class="button" onclick={next} disabled={!canProceed() || onboardState.loading}>
 						{onboardState.currentStep === steps.length - 1
 							? onboardState.loading
-								? 'Processing...'
-								: 'Complete'
-							: 'Next'}
+								? "Processing..."
+								: "Complete"
+							: "Next"}
 					</button>
 				</div>
 			</div>
@@ -321,7 +334,7 @@
 </div>
 
 <style>
-	@import '#lib/styles/theme.css';
+	@import "#lib/styles/theme.css";
 	h2 {
 		margin: 0;
 	}
