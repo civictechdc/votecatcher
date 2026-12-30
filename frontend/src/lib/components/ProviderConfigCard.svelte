@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button, Input, Select } from '#lib/components/ui/index.ts';
-	import { CheckCircle, XCircle, AlertCircle, Loader2 } from 'lucide-svelte';
+	import { Button, Input, Select } from "#lib/components/ui/index.ts";
+	import { CheckCircle, XCircle, AlertCircle, Loader2 } from "lucide-svelte";
 
 	interface Props {
 		provider: string;
@@ -10,7 +10,10 @@
 		isConfigured: boolean;
 		lastValidated: string | null;
 		onSave: (apiKey: string, model: string) => Promise<void>;
-		onTest: (apiKey: string, model: string) => Promise<{ valid: boolean; models?: string[]; error?: string }>;
+		onTest: (
+			apiKey: string,
+			model: string,
+		) => Promise<{ valid: boolean; models?: string[]; error?: string }>;
 		onDelete: () => Promise<void>;
 	}
 
@@ -23,14 +26,14 @@
 		lastValidated,
 		onSave,
 		onTest,
-		onDelete
+		onDelete,
 	}: Props = $props();
 
 	let isExpanded = $state(false);
-	let apiKey = $state('');
-	let selectedModel = $state('');
+	let apiKey = $state("");
+	let selectedModel = $state("");
 	$effect(() => {
-		selectedModel = configuredModel || models[0] || '';
+		selectedModel = configuredModel || models[0] || "";
 	});
 	let isSaving = $state(false);
 	let isTesting = $state(false);
@@ -38,21 +41,21 @@
 	let testResult = $state<{ valid: boolean; models?: string[]; error?: string } | null>(null);
 	let saveError = $state<string | null>(null);
 
-	const modelOptions = $derived(models.map(m => ({ value: m, label: m })));
+	const modelOptions = $derived(models.map((m) => ({ value: m, label: m })));
 
 	async function handleSave() {
 		if (!apiKey.trim()) {
-			saveError = 'API key is required';
+			saveError = "API key is required";
 			return;
 		}
 		isSaving = true;
 		saveError = null;
 		try {
 			await onSave(apiKey, selectedModel);
-			apiKey = '';
+			apiKey = "";
 			isExpanded = false;
 		} catch (e) {
-			saveError = e instanceof Error ? e.message : 'Failed to save';
+			saveError = e instanceof Error ? e.message : "Failed to save";
 		} finally {
 			isSaving = false;
 		}
@@ -60,7 +63,7 @@
 
 	async function handleTest() {
 		if (!apiKey.trim()) {
-			testResult = { valid: false, error: 'API key is required' };
+			testResult = { valid: false, error: "API key is required" };
 			return;
 		}
 		isTesting = true;
@@ -68,7 +71,7 @@
 		try {
 			testResult = await onTest(apiKey, selectedModel);
 		} catch (e) {
-			testResult = { valid: false, error: e instanceof Error ? e.message : 'Test failed' };
+			testResult = { valid: false, error: e instanceof Error ? e.message : "Test failed" };
 		} finally {
 			isTesting = false;
 		}
@@ -87,7 +90,7 @@
 	function toggleExpanded() {
 		isExpanded = !isExpanded;
 		if (!isExpanded) {
-			apiKey = '';
+			apiKey = "";
 			testResult = null;
 			saveError = null;
 		}
@@ -140,17 +143,21 @@
 				label="Model"
 				options={modelOptions}
 				value={selectedModel}
-				onValueChange={(v) => { if (v) selectedModel = v; }}
+				onValueChange={(v) => {
+					if (v) selectedModel = v;
+				}}
 			/>
 
 			{#if testResult}
-				<div class={`flex items-center gap-2 p-3 rounded-lg ${testResult.valid ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
+				<div
+					class={`flex items-center gap-2 p-3 rounded-lg ${testResult.valid ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}
+				>
 					{#if testResult.valid}
 						<CheckCircle class="h-4 w-4" />
-						<span>API key valid. Available models: {testResult.models?.join(', ')}</span>
+						<span>API key valid. Available models: {testResult.models?.join(", ")}</span>
 					{:else}
 						<XCircle class="h-4 w-4" />
-						<span>{testResult.error || 'Validation failed'}</span>
+						<span>{testResult.error || "Validation failed"}</span>
 					{/if}
 				</div>
 			{/if}
@@ -175,7 +182,9 @@
 			</div>
 
 			{#if lastValidated}
-				<p class="text-xs text-slate-500">Last validated: {new Date(lastValidated).toLocaleString()}</p>
+				<p class="text-xs text-slate-500">
+					Last validated: {new Date(lastValidated).toLocaleString()}
+				</p>
 			{/if}
 		</div>
 	{/if}

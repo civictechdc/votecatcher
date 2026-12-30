@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Button, LoadingSpinner } from '#lib/components/ui/index.ts';
-	import { results } from '#lib/stores/results.ts';
-	import { Download } from 'lucide-svelte';
+	import { Button, LoadingSpinner } from "#lib/components/ui/index.ts";
+	import { results } from "#lib/stores/results.ts";
+	import { Download } from "lucide-svelte";
 
 	interface Props {
 		jobId: number;
@@ -18,7 +18,7 @@
 		try {
 			await results.exportCSV(jobId);
 		} catch (err) {
-			error = err instanceof Error ? err.message : 'Export failed';
+			error = err instanceof Error ? err.message : "Export failed";
 		} finally {
 			exporting = false;
 		}
@@ -43,11 +43,7 @@
 			</button>
 		</div>
 	{:else}
-		<Button
-			variant="secondary"
-			onclick={handleExport}
-			disabled={exporting}
-		>
+		<Button variant="secondary" onclick={handleExport} disabled={exporting}>
 			{#if exporting}
 				<LoadingSpinner size="sm" />
 				<span>Exporting...</span>

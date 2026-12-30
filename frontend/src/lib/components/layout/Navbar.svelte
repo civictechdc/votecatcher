@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getLogoDestination } from '#lib/utils/mode.ts';
+	import { getLogoDestination } from "#lib/utils/mode.ts";
 	export let user: { email?: string } | null = null;
 </script>
 
@@ -8,8 +8,10 @@
 		<a
 			href={getLogoDestination()}
 			aria-label="Votecatcher home"
-			style="text-decoration:none; color:var(--vc-primary); font-weight:700">Votecatcher</a
+			style="text-decoration:none; color:var(--vc-primary); font-weight:700"
 		>
+			Votecatcher
+		</a>
 	</div>
 	{#if user}
 		<div class="small text-muted">
