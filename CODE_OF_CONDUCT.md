@@ -4,7 +4,7 @@
 
 Civic Tech DC is an organization working, as a group, to empower ourselves and others to improve our local community through technology.
 
-We are committed to providing a safe and welcoming space, without regard to age, gender, race, ethnicity, nationality, sexual orientation, gender identity, gender expression, mental or physical disability, physical appearance, neuro(a)typicality, religion, level of knowledge, level of experience, parental status, marital status, socioeconomic status or background, political affiliation, or any other attribute. The organizers of Civic Tech DC (Organizers) share the responsibility of enforcing these policies as necessary to maintain an open and welcoming environment.
+We are committed to providing a safe and welcoming space, without regard to age, gender, race, ethnicity, nationality, sexual orientation, gender identity, gender expression, mental or physical disability, physical appearance, neuro(a)typicality, religion, level of knowledge, level of experience, parental status, marital status, socioeconomic status or background, political affiliation, or any other attribute. The organizers of Civic Tech DC ("Organizers") share the responsibility of enforcing these policies as necessary to maintain an open and welcoming environment.
 
 As the organizers of Civic Tech DC, we believe that the principles below are essential to maintaining this environment. In addition, we believe they are good principles for life in general.
 
